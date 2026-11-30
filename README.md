@@ -147,3 +147,7 @@ All broker traffic goes through the `MqttGateway` interface, which has one imple
 - Each message list shows the newest 2,000 messages; export includes the full history.
 - MQTT 5 enhanced authentication (SCRAM) is not supported yet.
 - The installers aren't code-signed.
+
+## License
+
+[MIT](LICENSE)
