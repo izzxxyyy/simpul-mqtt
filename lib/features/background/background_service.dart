@@ -72,6 +72,10 @@ class AndroidBackgroundKeeper implements BackgroundKeeper {
       await FlutterForegroundTask.startService(
         serviceId: 4200,
         serviceTypes: const [ForegroundServiceTypes.remoteMessaging],
+        notificationIcon: const NotificationIcon(
+          metaDataName: 'com.sidekick.mqtt_client.NOTIFICATION_ICON',
+          backgroundColor: Color(0xFF3047C4),
+        ),
         notificationTitle: title,
         notificationText: text,
       );
@@ -101,16 +105,25 @@ class BackgroundService extends Notifier<void> {
   // Captured up front: dispose may not use ref.
   late BackgroundKeeper _keeper;
 
+  /// Keeper calls run one at a time, in order. Starting the service can wait
+  /// on the notification-permission prompt; without this, a later
+  /// "Connected" update could land before an earlier "Connecting" one.
+  Future<void> _queue = Future.value();
+
+  void _enqueue(Future<void> Function() call) {
+    _queue = _queue.then((_) => call()).catchError((Object _) {});
+  }
+
   @override
   void build() {
     _keeper = ref.read(backgroundKeeperProvider);
     ref.listen(sessionControllerProvider, (_, next) => _update(next));
     ref.onDispose(() {
-      if (_shown != null) _keeper.stop();
+      if (_shown != null) _enqueue(_keeper.stop);
     });
   }
 
-  Future<void> _update(SessionState session) async {
+  void _update(SessionState session) {
     final keeper = _keeper;
     final active = session.status == ConnectionStatus.connected ||
         session.status == ConnectionStatus.connecting ||
@@ -118,7 +131,7 @@ class BackgroundService extends Notifier<void> {
     if (!active) {
       if (_shown != null) {
         _shown = null;
-        await keeper.stop();
+        _enqueue(keeper.stop);
       }
       return;
     }
@@ -139,7 +152,7 @@ class BackgroundService extends Notifier<void> {
     };
     if (title == _shown) return;
     _shown = title;
-    await keeper.show(title: title, text: l10n.bgText, channelName: l10n.bgChannelName);
+    _enqueue(() => keeper.show(title: title, text: l10n.bgText, channelName: l10n.bgChannelName));
   }
 
   static AppLocalizations _lookup(Locale locale) {

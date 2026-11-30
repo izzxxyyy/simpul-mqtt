@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-320 -320 640 640">
+  <!-- Android status-bar icon: white on transparent, the mark filling the frame. -->
+  <defs>
+    <mask id="m">
+      <rect x="-320" y="-320" width="640" height="640" fill="white"/>
+      <g fill="black" transform="translate(0 -18)">
+        <circle cx="0" cy="-236" r="24"/>
+        <circle cx="204.4" cy="118" r="24"/>
+        <circle cx="-204.4" cy="118" r="24"/>
+        <circle r="54"/>
+      </g>
+    </mask>
+  </defs>
+  <g mask="url(#m)" transform="translate(0 -18)">
+    <g stroke="#fff" stroke-width="34" stroke-linecap="round">
+      <line x1="0" y1="0" x2="0" y2="-236"/>
+      <line x1="0" y1="0" x2="204.4" y2="118"/>
+      <line x1="0" y1="0" x2="-204.4" y2="118"/>
+    </g>
+    <g fill="#fff">
+      <circle cx="0" cy="-236" r="62"/>
+      <circle cx="204.4" cy="118" r="62"/>
+      <circle cx="-204.4" cy="118" r="62"/>
+      <circle r="108"/>
+    </g>
+  </g>
+</svg>

@@ -34,6 +34,10 @@
         </activity>
         <!-- flutter_foreground_task; the name must stay as is. Stops when the
              app is swiped away from recents. -->
+        <!-- Status-bar icon of the connection notification (white on transparent). -->
+        <meta-data
+            android:name="com.sidekick.mqtt_client.NOTIFICATION_ICON"
+            android:resource="@drawable/ic_stat_mqtt" />
         <service
             android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
             android:foregroundServiceType="remoteMessaging"

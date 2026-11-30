@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mqtt_client_app/core/db/app_database.dart';
@@ -11,9 +13,16 @@ import '../helpers/fakes.dart';
 class _FakeKeeper implements BackgroundKeeper {
   final List<String> log = [];
 
+  /// When set, the next show() waits for it (like the permission prompt).
+  Completer<void>? gate;
+
   @override
-  Future<void> show({required String title, required String text, required String channelName}) async =>
-      log.add('show $title');
+  Future<void> show({required String title, required String text, required String channelName}) async {
+    final g = gate;
+    gate = null;
+    if (g != null) await g.future;
+    log.add('show $title');
+  }
 
   @override
   Future<void> stop() async => log.add('stop');
@@ -63,6 +72,18 @@ void main() {
 
     await session.disconnect();
     await until(() => keeper.log.last == 'stop');
+  });
+
+  test('a slow first show (permission prompt) does not leave a stale title', () async {
+    final id = await container.read(connectionRepositoryProvider).create(sampleConnection(name: 'Home'));
+    await container.read(connectionsProvider.future);
+    final prompt = keeper.gate = Completer<void>();
+    await container.read(sessionControllerProvider.notifier).connect(id);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(keeper.log, isEmpty); // still waiting on the prompt
+    prompt.complete();
+    await until(() => keeper.log.length == 2);
+    expect(keeper.log, ['show Connecting to Home…', 'show Connected to Home']);
   });
 
   test('a failed connect stops the notification', () async {

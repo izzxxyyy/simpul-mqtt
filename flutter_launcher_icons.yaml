@@ -1,0 +1,18 @@
+# Regenerate after changing assets/icon/*.svg (render the PNGs first, see assets/icon/README.md):
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/icon/icon.png
+  android: true
+  ios: false
+  min_sdk_android: 21
+  adaptive_icon_background: "#3047C4"
+  adaptive_icon_foreground: assets/icon/icon_foreground.png
+  adaptive_icon_monochrome: assets/icon/icon_monochrome.png
+  adaptive_icon_foreground_inset: 0
+  windows:
+    generate: true
+    image_path: assets/icon/icon.png
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: assets/icon/icon.png

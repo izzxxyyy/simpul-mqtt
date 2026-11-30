@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <mask id="m">
+      <rect width="1024" height="1024" fill="white"/>
+      <g transform="translate(512 528) scale(1.08)" fill="black">
+        <circle cx="0" cy="-236" r="24"/>
+        <circle cx="204.4" cy="118" r="24"/>
+        <circle cx="-204.4" cy="118" r="24"/>
+        <circle r="54"/>
+      </g>
+    </mask>
+  </defs>
+  <g transform="translate(512 528) scale(1.08)" mask="url(#m)">
+    <g stroke="#000" stroke-width="30" stroke-linecap="round">
+      <line x1="0" y1="0" x2="0" y2="-236"/>
+      <line x1="0" y1="0" x2="204.4" y2="118"/>
+      <line x1="0" y1="0" x2="-204.4" y2="118"/>
+    </g>
+    <g fill="#000">
+      <circle cx="0" cy="-236" r="58"/>
+      <circle cx="204.4" cy="118" r="58"/>
+      <circle cx="-204.4" cy="118" r="58"/>
+      <circle r="104"/>
+    </g>
+  </g>
+</svg>
