@@ -44,7 +44,7 @@ The interface is available in English and Bahasa Indonesia, with light and dark 
 
 ## Download
 
-Installers are built by the [Release workflow](.github/workflows/release.yml) and attached to its runs on the [Actions tab](https://github.com/izzxxyyy/mqtt-client/actions).
+Download the latest installers from the **[Releases page](https://github.com/izzxxyyy/mqtt-client/releases/latest)**. They are built by the [Release workflow](.github/workflows/release.yml) on every `v*` tag.
 
 | Platform | File |
 | --- | --- |
