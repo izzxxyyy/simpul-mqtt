@@ -1,0 +1,337 @@
+{
+  "@@locale": "en",
+  "appTitle": "MQTT Client",
+  "connections": "Connections",
+  "subscriptions": "Subscriptions",
+  "messages": "Messages",
+  "newConnection": "New connection",
+  "noConnections": "No connections yet. Add one to get started.",
+  "noConnectionSelected": "Select a connection to see its subscriptions.",
+  "noMessages": "Messages will appear here once you connect.",
+  "settings": "Settings",
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "language": "Language",
+  "languageHint": "Follows the system by default",
+  "languageSystem": "System default",
+  "languageEnglish": "English",
+  "languageIndonesian": "Bahasa Indonesia",
+  "historyLimit": "Message history limit",
+  "historyLimitHint": "Per connection, 1,000–100,000",
+  "historyLimitInvalid": "Enter a number between 1,000 and 100,000",
+  "timeFormat": "Time format",
+  "timeFormatTime": "Time only",
+  "timeFormatDateTime": "Date and time",
+  "autoConnect": "Auto-connect on launch",
+  "autoConnectHint": "Reconnects the last used connection",
+  "statusDisconnected": "Disconnected",
+  "statusConnecting": "Connecting…",
+  "statusConnected": "Connected",
+  "statusReconnecting": "Reconnecting…",
+  "statusError": "Error",
+  "reconnectingIn": "Reconnecting in {seconds} s",
+  "@reconnectingIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "connect": "Connect",
+  "disconnect": "Disconnect",
+  "reconnect": "Reconnect",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "duplicate": "Duplicate",
+  "save": "Save",
+  "moreActions": "More actions",
+  "copyName": "{name} (copy)",
+  "@copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteConnectionTitle": "Delete connection?",
+  "deleteConnectionBody": "“{name}” will be deleted, together with its subscriptions and message history.",
+  "@deleteConnectionBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchConnectionTitle": "Switch connection?",
+  "switchConnectionBody": "Only one connection can be active. Disconnect from “{current}” and connect to “{next}”?",
+  "@switchConnectionBody": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "switchAction": "Switch",
+  "reconnectToApply": "Saved. Reconnect to apply the changes.",
+  "editConnection": "Edit connection",
+  "sectionGeneral": "General",
+  "sectionMqtt": "MQTT",
+  "sectionTls": "TLS / SSL",
+  "fieldName": "Name",
+  "fieldProtocol": "Protocol",
+  "fieldHost": "Host",
+  "fieldPort": "Port",
+  "fieldPath": "Path",
+  "fieldClientId": "Client ID",
+  "generate": "Generate",
+  "fieldUsername": "Username",
+  "fieldPassword": "Password",
+  "optional": "Optional",
+  "passwordHint": "Stored in secure storage",
+  "fieldVersion": "MQTT version",
+  "version5Later": "MQTT 5.0 support arrives in a later update.",
+  "fieldCleanSession": "Clean session",
+  "fieldKeepAlive": "Keep alive (s)",
+  "fieldConnectTimeout": "Connect timeout (s)",
+  "fieldAutoReconnect": "Auto reconnect",
+  "fieldReconnectInterval": "Reconnect every (s)",
+  "tlsCaCert": "CA certificate",
+  "tlsClientCert": "Client certificate",
+  "tlsClientKey": "Client key",
+  "chooseFile": "Choose file…",
+  "removeFile": "Remove",
+  "fileSet": "Set",
+  "fileNotSet": "Not set",
+  "fileUnreadable": "That file isn’t a readable PEM text file.",
+  "tlsAllowInvalid": "Allow invalid or self-signed certificates",
+  "tlsAllowInvalidWarning": "The connection is no longer protected against impersonation. Use only with brokers you trust.",
+  "tlsOnlySecure": "TLS settings apply only to mqtts:// and wss://.",
+  "clientIdLongWarning": "Longer than 23 characters; some brokers reject this.",
+  "errorRequired": "Required",
+  "errorDuplicateName": "Another connection already uses this name",
+  "errorInvalidHost": "Enter a hostname or IP, without scheme or port",
+  "errorRange": "Must be between {min} and {max}",
+  "@errorRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorPath": "Must start with /",
+  "errAuthFailed": "Authentication failed: wrong username or password.",
+  "errNotAuthorized": "Not authorized by the broker.",
+  "errIdentifierRejected": "The broker rejected the client ID.",
+  "errProtocolRejected": "The broker does not accept MQTT 3.1.1.",
+  "errBrokerUnavailable": "The broker is unavailable.",
+  "errHostNotFound": "Host not found.",
+  "errConnectionRefused": "Connection refused. Check the host and port.",
+  "errTimeout": "Connection timed out.",
+  "errTlsCertificate": "The broker’s certificate is not valid.",
+  "errTls": "TLS handshake failed.",
+  "errInvalidCertificateFile": "A certificate or key file could not be used.",
+  "errLostConnection": "Connection lost.",
+  "errUnknown": "Could not connect.",
+  "newSubscription": "New subscription",
+  "editSubscription": "Edit subscription",
+  "fieldTopic": "Topic",
+  "topicHint": "e.g. sensors/+/temperature",
+  "fieldQos": "QoS",
+  "qosLabel": "QoS {qos}",
+  "@qosLabel": {
+    "placeholders": {
+      "qos": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldAlias": "Alias",
+  "aliasHint": "Shown instead of the topic",
+  "fieldColor": "Color",
+  "fieldPayloadFormat": "Payload format",
+  "payloadAuto": "Auto",
+  "payloadText": "Text",
+  "payloadJson": "JSON",
+  "payloadHex": "Hex",
+  "payloadBase64": "Base64",
+  "allMessages": "All messages",
+  "noSubscriptions": "No subscriptions yet. Add a topic to start receiving messages.",
+  "subscriptionActive": "Active",
+  "subscriptionPending": "Subscribing…",
+  "subscriptionRejected": "Rejected by the broker",
+  "subscriptionOfflineHint": "Changes are sent to the broker when you connect.",
+  "deleteSubscriptionTitle": "Delete subscription?",
+  "deleteSubscriptionBody": "Stop listening to {topic} and remove it from this connection.",
+  "@deleteSubscriptionBody": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "errTopicWildcard": "“+” and “#” must fill a whole level, and “#” must be last",
+  "errTopicInvalidChar": "The topic contains an invalid character",
+  "errTopicTooLong": "The topic is too long",
+  "errTopicDuplicate": "This connection already subscribes to this topic",
+  "clear": "Clear",
+  "clearMessagesTitle": "Clear messages?",
+  "clearAllBody": "Delete every message of this connection. This can't be undone.",
+  "clearFilteredBody": "Delete the messages matching {topic}. This can't be undone.",
+  "@clearFilteredBody": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "messageCount": "{count, plural, =0{No messages} =1{1 message} other{{count} messages}}",
+  "@messageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMessagesYet": "No messages yet.",
+  "messagesNoConnection": "Select a connection to see its messages.",
+  "retained": "Retained",
+  "send": "Send",
+  "fieldPayload": "Payload",
+  "retain": "Retain",
+  "connectToPublish": "Connect to publish",
+  "invalidJsonWarning": "Not valid JSON. It will be sent as typed.",
+  "errPublishWildcard": "Topics you publish to can't contain + or #",
+  "errPayloadInvalid": "Not valid {format}",
+  "@errPayloadInvalid": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "publishFailed": "Could not publish.",
+  "sectionWill": "Last Will",
+  "willHint": "The broker publishes this message if the app drops off without disconnecting. Leave the topic empty to turn it off.",
+  "fieldWillTopic": "Will topic",
+  "fieldWillPayload": "Will payload",
+  "errWillTopic": "Enter a topic without + or #",
+  "search": "Search",
+  "searchHint": "Search topic or payload",
+  "directionAll": "All",
+  "directionIn": "Received",
+  "directionOut": "Sent",
+  "copyPayload": "Copy payload",
+  "copied": "Copied",
+  "exportMessages": "Export messages",
+  "exportAsJson": "Export as JSON",
+  "exportAsCsv": "Export as CSV",
+  "savedTo": "Saved to {path}",
+  "@savedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "Could not save the file.",
+  "noMatches": "No messages match.",
+  "payloadHistory": "Sent before",
+  "payloadHistoryEmpty": "Nothing sent yet",
+  "importConnections": "Import connections…",
+  "exportConnections": "Export connections…",
+  "importedCount": "{count, plural, =0{No connections imported} =1{Imported 1 connection} other{Imported {count} connections}}",
+  "@importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "Could not import: {detail}",
+  "@importFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSecretsNote": "Saved to {path}. Passwords and client keys are not included.",
+  "@exportSecretsNote": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionsMenu": "Import and export",
+  "sectionMqtt5": "MQTT 5",
+  "fieldSessionExpiry": "Session expiry (s)",
+  "sessionExpiryHint": "Empty = never expires, 0 = ends with the connection",
+  "fieldReceiveMaximum": "Receive maximum",
+  "fieldMaximumPacketSize": "Maximum packet size (bytes)",
+  "fieldTopicAliasMaximum": "Topic alias maximum",
+  "fieldRequestResponseInfo": "Request response information",
+  "fieldRequestProblemInfo": "Request problem information",
+  "userProperties": "User properties",
+  "addUserProperty": "Add property",
+  "propertyName": "Name",
+  "propertyValue": "Value",
+  "willProperties": "Will properties (MQTT 5)",
+  "fieldPayloadFormatIndicator": "Payload is UTF-8 text",
+  "fieldWillDelay": "Will delay (s)",
+  "fieldMessageExpiry": "Message expiry (s)",
+  "fieldContentType": "Content type",
+  "fieldResponseTopic": "Response topic",
+  "fieldCorrelationData": "Correlation data",
+  "fieldTopicAlias": "Topic alias",
+  "subscriptionOptions": "MQTT 5 options",
+  "fieldSubscriptionId": "Subscription identifier",
+  "fieldNoLocal": "No Local: don't receive my own messages",
+  "fieldRetainAsPublished": "Retain as Published",
+  "fieldRetainHandling": "Retain handling",
+  "retainHandling0": "Send retained messages on subscribe",
+  "retainHandling1": "Only for a new subscription",
+  "retainHandling2": "Never send retained messages",
+  "hasUserProperties": "Has user properties",
+  "metaButton": "Meta",
+  "metaTooltip": "MQTT 5 message properties",
+  "messageDetails": "Message details",
+  "propertySubscriptionIds": "Subscription identifiers",
+  "responseInformation": "Response information",
+  "close": "Close",
+  "bgConnectedTitle": "Connected to {name}",
+  "@bgConnectedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bgReconnectingTitle": "Reconnecting to {name}…",
+  "@bgReconnectingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bgConnectingTitle": "Connecting to {name}…",
+  "@bgConnectingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bgText": "Keeping the MQTT connection open in the background.",
+  "bgChannelName": "MQTT connection"
+}

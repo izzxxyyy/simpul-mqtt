@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MQTT Client — Android connections</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3557D6}a:hover{color:#24409F}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F5F7; color: #14171C; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; padding: 0 8px 0 20px; background: #FFFFFF; border-bottom: 1px solid #DEE2E8">
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700">Connections</h1>
+    <a href="Settings.dc.html" aria-label="Settings" style="margin-left: auto; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #14171C; border-radius: 24px">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
+    </a>
+  </header>
+
+  <div style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <a href="Android-Detail.dc.html" style="text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #3557D6; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="font-weight: 600; font-size: 16px">Local Mosquitto</span>
+        <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(26,127,55,0.12); color: #1A7F37"><span style="width: 7px; height: 7px; border-radius: 50%; background: #1A7F37"></span>Connected</span>
+      </div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #586070">mqtt://localhost:1883</span>
+      <span style="font-size: 12.5px; color: #586070">MQTT 5.0 · 4 subscriptions · 7 messages</span>
+    </a>
+    <div style="background: #FFFFFF; border: 1px solid #DEE2E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="font-weight: 600; font-size: 16px">EMQX Cloud</span>
+        <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #ECEEF2; color: #586070"><span style="width: 7px; height: 7px; border-radius: 50%; background: #586070"></span>Disconnected</span>
+      </div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #586070">mqtts://broker.emqx.io:8883</span>
+      <span style="font-size: 12.5px; color: #586070">MQTT 3.1.1 · TLS · 2 subscriptions</span>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #DEE2E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="font-weight: 600; font-size: 16px">Office gateway</span>
+        <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #ECEEF2; color: #586070"><span style="width: 7px; height: 7px; border-radius: 50%; background: #586070"></span>Disconnected</span>
+      </div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #586070">wss://iot.office.lan:8084/mqtt</span>
+      <span style="font-size: 12.5px; color: #586070">MQTT 5.0 · WebSocket · 1 subscription</span>
+    </div>
+    <p style="margin: 4px 4px 0; font-size: 12.5px; color: #586070">Tap a connection to open it. Long-press to edit, duplicate or delete.</p>
+  </div>
+
+  <a href="Form-Connection.dc.html" aria-label="New connection" style="position: absolute; right: 20px; bottom: 28px; height: 56px; padding: 0 20px 0 16px; border-radius: 16px; background: #3557D6; color: #FFFFFF; display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 15px; box-shadow: 0 4px 12px rgba(20,23,28,0.18)">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New connection
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
