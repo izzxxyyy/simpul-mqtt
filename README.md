@@ -46,7 +46,7 @@ The interface is available in English and Bahasa Indonesia, with light and dark 
 
 ## Download
 
-Download the latest installers from the **[Releases page](https://github.com/izzxxyyy/mqtt-client/releases/latest)**. They are built by the [Release workflow](.github/workflows/release.yml) on every `v*` tag.
+Download the latest installers from the **[Releases page](https://github.com/izzxxyyy/simpul-mqtt/releases/latest)**. They are built by the [Release workflow](.github/workflows/release.yml) on every `v*` tag.
 
 | Platform | File |
 | --- | --- |

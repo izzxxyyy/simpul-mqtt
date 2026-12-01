@@ -8,7 +8,7 @@ abstract final class AppInfo {
   static const author = 'izzxxyyy';
   static const copyrightYear = 2026;
   static const license = 'MIT';
-  static const repositoryUrl = 'https://github.com/izzxxyyy/mqtt-client';
+  static const repositoryUrl = 'https://github.com/izzxxyyy/simpul-mqtt';
   static const releasesUrl = '$repositoryUrl/releases';
   static const issuesUrl = '$repositoryUrl/issues';
 }
