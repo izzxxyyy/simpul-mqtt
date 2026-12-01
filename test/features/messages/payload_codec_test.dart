@@ -203,4 +203,10 @@ void main() {
       expect(formatPayload(Uint8List.sublistView(big, 0, 65536), PayloadFormat.text).text.length, 65536);
     });
   });
+
+  test('pretty: false keeps JSON as received', () {
+    final r = formatPayload(utf8.encode(' {"a":1,"b":[2]} '), PayloadFormat.auto, pretty: false);
+    expect(r.shownAs, PayloadFormat.json);
+    expect(r.text, '{"a":1,"b":[2]}');
+  });
 }

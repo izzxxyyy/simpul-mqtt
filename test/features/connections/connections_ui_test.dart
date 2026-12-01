@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mqtt_client_app/app/app.dart';
+import 'package:mqtt_client_app/app/router.dart';
 import 'package:mqtt_client_app/core/db/app_database.dart';
 import 'package:mqtt_client_app/core/mqtt/mqtt_gateway.dart';
 import 'package:mqtt_client_app/core/secure/secret_store.dart';
 import 'package:mqtt_client_app/features/connections/connection_repository.dart';
+import 'package:mqtt_client_app/features/home/home_page.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -188,9 +191,80 @@ void main() {
     await tester.tap(find.text('Pocket'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Disconnected'), findsOneWidget);
+    expect(find.text('Disconnected · v3.1.1'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
     await settle(tester);
+    expect(find.text('Connected · v3.1.1'), findsOneWidget);
+  });
+
+  appTest('on a phone, long-pressing a connection card opens its menu', (tester) async {
+    await seed(tester, 'Pocket');
+    await pumpApp(tester, size: const Size(390, 844));
+    expect(find.text('Tap a connection to open it. Long-press to edit, duplicate or delete.'), findsOneWidget);
+    await tester.longPress(find.text('Pocket'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsOneWidget);
+    await tester.tap(find.text('Duplicate'));
+    await settle(tester);
+    expect(find.text('Pocket (copy)'), findsOneWidget);
+  });
+
+  appTest('while connected, Edit is disabled in the menu and on the phone page', (tester) async {
+    await seed(tester, 'Live');
+    await pumpApp(tester);
+    await tester.tap(find.text('Live'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    final item = tester.widget<PopupMenuItem<Object?>>(find.byKey(const Key('editConnectionItem')));
+    expect(item.enabled, isFalse);
+    expect(find.text('Disconnect to edit'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5)); // close the menu
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Disconnect'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PopupMenuItem<Object?>>(find.byKey(const Key('editConnectionItem'))).enabled, isTrue);
+  });
+
+  appTest('on a phone, Edit is disabled while connected', (tester) async {
+    await seed(tester, 'Pocket');
+    await pumpApp(tester, size: const Size(390, 844));
+    await tester.tap(find.text('Pocket'));
+    await tester.pumpAndSettle();
+    IconButton edit() => tester.widget<IconButton>(find.byKey(const Key('editConnection')));
+    expect(edit().onPressed, isNotNull);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
+    await settle(tester);
+    expect(edit().onPressed, isNull);
+  });
+
+  appTest('Reconnect after editing the active connection reconnects', (tester) async {
+    final id = await seed(tester, 'Live');
+    await pumpApp(tester);
+    await tester.tap(find.text('Live'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
+    await settle(tester);
+
+    // The UI blocks this, but the route can still be opened directly.
+    GoRouter.of(tester.element(find.byType(HomePage))).push(Routes.editConnection(id));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('saveConnection')));
+    await settle(tester);
+
+    expect(find.text('Reconnect'), findsOneWidget);
+    expect(find.byIcon(Icons.close), findsWidgets); // the SnackBar can be closed
+    await tester.tap(find.text('Reconnect'));
+    await settle(tester);
+    expect(hub.created, hasLength(2));
+    expect(hub.created.first.disconnectCalled, isTrue);
     expect(find.text('Connected'), findsOneWidget);
   });
 }

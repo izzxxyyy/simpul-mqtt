@@ -85,4 +85,14 @@ void main() {
     await connections.delete(conn);
     expect(await topics(), isEmpty);
   });
+
+  test('topic counts feed the subscription badges', () async {
+    await repo.insertAll([msg('home/a/temp'), msg('home/a/temp'), msg('home/b/temp'), msg('other')], limit: 100);
+    final counts = await repo.watchTopicCounts(conn).first;
+    expect(counts, {'home/a/temp': 2, 'home/b/temp': 1, 'other': 1});
+    expect(countMatching(counts, null), 4);
+    expect(countMatching(counts, 'home/+/temp'), 3);
+    expect(countMatching(counts, 'home/#'), 3);
+    expect(countMatching(counts, 'nothing'), 0);
+  });
 }

@@ -65,13 +65,13 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('New connection'));
     await tester.pumpAndSettle();
-    expect(find.text('MQTT 5'), findsNothing);
+    expect(find.text('MQTT 5 PROPERTIES'), findsNothing);
 
     await tester.enterText(find.byKey(const Key('fieldName')), 'Five');
     await tester.enterText(find.byKey(const Key('fieldHost')), 'broker.local');
     await tester.tap(find.text('5.0'));
     await tester.pumpAndSettle();
-    expect(find.text('MQTT 5'), findsOneWidget);
+    expect(find.text('MQTT 5 PROPERTIES'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('fieldSessionExpiry')), ''); // never expires
     await tester.scrollUntilVisible(find.byKey(const Key('connPropAdd')), 200,

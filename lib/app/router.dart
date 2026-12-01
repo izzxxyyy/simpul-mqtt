@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../features/connections/connection_detail_page.dart';
 import '../features/connections/connection_form_page.dart';
 import '../features/home/home_page.dart';
-import '../features/messages/messages_page.dart';
 import '../features/settings/settings_page.dart';
 
 abstract final class Routes {
@@ -13,7 +12,6 @@ abstract final class Routes {
   static const newConnection = '/connections/new';
   static String connection(int id) => '/connections/$id';
   static String editConnection(int id) => '/connections/$id/edit';
-  static String messages(int id) => '/connections/$id/messages';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -31,12 +29,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/connections/:id',
         builder: (context, state) => ConnectionDetailPage(
-          connectionId: int.parse(state.pathParameters['id']!),
-        ),
-      ),
-      GoRoute(
-        path: '/connections/:id/messages',
-        builder: (context, state) => MessagesPage(
           connectionId: int.parse(state.pathParameters['id']!),
         ),
       ),

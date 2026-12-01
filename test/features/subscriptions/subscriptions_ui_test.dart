@@ -6,6 +6,7 @@ import 'package:mqtt_client_app/core/db/app_database.dart';
 import 'package:mqtt_client_app/core/secure/secret_store.dart';
 import 'package:mqtt_client_app/features/connections/connection_repository.dart';
 import 'package:mqtt_client_app/features/subscriptions/subscription_repository.dart';
+import 'package:mqtt_client_app/core/widgets/panel_parts.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -68,13 +69,14 @@ void main() {
     await tester.tap(find.byTooltip('New subscription'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('fieldTopic')), 'home/+/temp');
-    await tester.tap(find.text('1').last); // QoS 1
+    await tester.tap(find.text('1 · At least once'));
     await tester.enterText(find.byKey(const Key('fieldAlias')), 'Temperatures');
     await tester.tap(find.byKey(const Key('saveSubscription')));
     await settle(tester);
 
     expect(find.text('Temperatures'), findsOneWidget);
-    expect(find.text('QoS 1 · home/+/temp'), findsOneWidget);
+    expect(find.text('home/+/temp'), findsOneWidget);
+    expect(find.text('QoS 1'), findsOneWidget);
     expect(await savedTopics(tester, conn), ['home/+/temp']);
   });
 
@@ -112,7 +114,10 @@ void main() {
     expect(find.byTooltip('Rejected by the broker'), findsOneWidget);
     expect(hub.last.subscribed, {'ok/topic'});
 
-    await tester.tap(find.byWidgetPredicate((w) => w is Switch && w.value).first);
+    final okCard = find.ancestor(of: find.text('ok/topic'), matching: find.byType(SelectableCard));
+    await tester.tap(find.descendant(of: okCard, matching: find.byTooltip('More actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pause'));
     await settle(tester);
     expect(hub.last.unsubscribeCalls, ['ok/topic']);
   });
@@ -133,13 +138,19 @@ void main() {
     expect(await savedTopics(tester, conn), isEmpty);
   });
 
-  appTest('on a phone the connection page lists its subscriptions', (tester) async {
+  appTest('on a phone the connection page shows its subscriptions as chips', (tester) async {
     final conn = await seedConnection(tester, 'Pocket');
     await seedSub(tester, conn, 'phone/topic');
     await pumpApp(tester, size: const Size(390, 844));
     await tester.tap(find.text('Pocket'));
     await tester.pumpAndSettle();
     expect(find.text('phone/topic'), findsOneWidget);
-    expect(find.text('All messages'), findsOneWidget);
+    expect(find.text('All · 0'), findsOneWidget);
+
+    // Long-press opens the subscription's menu.
+    await tester.longPress(find.text('phone/topic'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pause'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
   });
 }

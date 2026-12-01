@@ -8,6 +8,7 @@ import 'package:mqtt_client_app/core/db/app_database.dart';
 import 'package:mqtt_client_app/core/secure/secret_store.dart';
 import 'package:mqtt_client_app/features/connections/connection_repository.dart';
 import 'package:mqtt_client_app/features/messages/message_log.dart';
+import 'package:mqtt_client_app/features/messages/messages_panel.dart';
 import 'package:mqtt_client_app/features/subscriptions/subscription_repository.dart';
 
 import '../helpers/fakes.dart';
@@ -99,10 +100,10 @@ void main() {
     await pumpApp(tester);
     await connectWithTraffic(tester);
 
-    await tester.tap(find.text('Sent'));
+    await tester.tap(find.byKey(const ValueKey(MessageDirection.outgoing)));
     await tester.pumpAndSettle();
     expect(find.text('1 message'), findsOneWidget);
-    await tester.tap(find.text('Received'));
+    await tester.tap(find.byKey(const ValueKey(MessageDirection.incoming)));
     await tester.pumpAndSettle();
     expect(find.text('2 messages'), findsOneWidget);
   });
@@ -112,7 +113,7 @@ void main() {
     await pumpApp(tester);
     await connectWithTraffic(tester);
 
-    await tester.tap(find.text('Received'));
+    await tester.tap(find.byKey(const ValueKey(MessageDirection.incoming)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Export messages'));
     await tester.pumpAndSettle();
@@ -191,6 +192,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('fieldName')), 'With will');
     await tester.enterText(find.byKey(const Key('fieldHost')), 'broker.local');
+    await tester.ensureVisible(find.byKey(const Key('willBox')));
+    await tester.tap(find.textContaining('LAST WILL'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('fieldWillTopic')));
     await tester.enterText(find.byKey(const Key('fieldWillTopic')), 'status/me');
     await tester.pumpAndSettle();

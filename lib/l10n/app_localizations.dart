@@ -1351,6 +1351,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MQTT connection'**
   String get bgChannelName;
+
+  /// No description provided for @toggleTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch light or dark theme'**
+  String get toggleTheme;
+
+  /// No description provided for @unfiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfiltered'**
+  String get unfiltered;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @everyTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Every topic on this connection'**
+  String get everyTopic;
+
+  /// No description provided for @pauseSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseSubscription;
+
+  /// No description provided for @resumeSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeSubscription;
+
+  /// No description provided for @fieldFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get fieldFormat;
+
+  /// No description provided for @useTls.
+  ///
+  /// In en, this message translates to:
+  /// **'Use TLS (switches protocol to mqtts:// or wss://)'**
+  String get useTls;
+
+  /// No description provided for @saveConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Save connection'**
+  String get saveConnection;
+
+  /// No description provided for @stateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get stateOn;
+
+  /// No description provided for @stateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get stateOff;
+
+  /// No description provided for @fieldVersionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get fieldVersionShort;
+
+  /// No description provided for @fieldCleanStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean start'**
+  String get fieldCleanStart;
+
+  /// No description provided for @subscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get subscribe;
+
+  /// No description provided for @activeSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Active (subscribed)'**
+  String get activeSubscribed;
+
+  /// No description provided for @payloadDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Payload display'**
+  String get payloadDisplay;
+
+  /// No description provided for @qosAtMostOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'At most once'**
+  String get qosAtMostOnce;
+
+  /// No description provided for @qosAtLeastOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'At least once'**
+  String get qosAtLeastOnce;
+
+  /// No description provided for @qosExactlyOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Exactly once'**
+  String get qosExactlyOnce;
+
+  /// No description provided for @fieldTopicFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic filter'**
+  String get fieldTopicFilter;
+
+  /// No description provided for @topicFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+ matches one level, # matches the rest (only at the end).'**
+  String get topicFilterHint;
+
+  /// No description provided for @sectionMqtt5Props.
+  ///
+  /// In en, this message translates to:
+  /// **'MQTT 5 properties'**
+  String get sectionMqtt5Props;
+
+  /// No description provided for @propertyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove property'**
+  String get propertyRemove;
+
+  /// No description provided for @disconnectToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect to edit'**
+  String get disconnectToEdit;
+
+  /// No description provided for @prettyJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Format JSON'**
+  String get prettyJson;
+
+  /// No description provided for @showRawJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as received'**
+  String get showRawJson;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @appDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A cross-platform MQTT client for desktop and Android.'**
+  String get appDescription;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionLabel(String version);
+
+  /// No description provided for @releaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get releaseNotes;
+
+  /// No description provided for @sourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source on GitHub'**
+  String get sourceCode;
+
+  /// No description provided for @reportIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue'**
+  String get reportIssue;
+
+  /// No description provided for @openSourceLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get openSourceLicenses;
+
+  /// No description provided for @copyrightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'© {year} {author} · {license} License'**
+  String copyrightLine(int year, String author, String license);
+
+  /// No description provided for @madeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by {author}'**
+  String madeBy(String author);
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @phoneListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a connection to open it. Long-press to edit, duplicate or delete.'**
+  String get phoneListHint;
+
+  /// No description provided for @subscriptionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No subscriptions} =1{1 subscription} other{{count} subscriptions}}'**
+  String subscriptionCount(int count);
+
+  /// No description provided for @compactJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Put JSON on one line'**
+  String get compactJson;
 }
 
 class _AppLocalizationsDelegate

@@ -63,7 +63,7 @@ class StatusChip extends ConsumerWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
+                  color: color,
                   fontWeight: FontWeight.w600,
                 ),
           ),

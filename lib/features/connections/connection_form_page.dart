@@ -6,9 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../session/session_controller.dart';
 import '../../core/mqtt/mqtt5_types.dart';
+import '../../core/widgets/form_parts.dart';
+import '../../core/widgets/panel_parts.dart';
 import '../../core/widgets/user_properties_editor.dart';
 import 'connection_config.dart';
 import 'connection_labels.dart';
@@ -58,6 +61,7 @@ class _ConnectionFormPageState extends ConsumerState<ConnectionFormPage> {
   bool _willPayloadFormat = false;
   List<UserProperty> _userProperties = const [];
   List<UserProperty> _willUserProperties = const [];
+
   /// Bumped on load so the property editors restart with loaded rows.
   int _editorsGeneration = 0;
 
@@ -66,6 +70,9 @@ class _ConnectionFormPageState extends ConsumerState<ConnectionFormPage> {
   bool _autoReconnect = true;
   bool _allowInvalidCert = false;
   bool _obscurePassword = true;
+
+  /// Last Will box open; starts open when a will is configured.
+  bool _willOpen = false;
   String? _caCert;
   String? _clientCert;
   String? _clientKey;
@@ -110,6 +117,7 @@ class _ConnectionFormPageState extends ConsumerState<ConnectionFormPage> {
       _clientKey = c.clientKey;
       _allowInvalidCert = c.allowInvalidCert;
       _willTopic.text = c.willTopic ?? '';
+      _willOpen = (c.willTopic ?? '').isNotEmpty;
       _willPayload.text = c.willPayload ?? '';
       _willQos = c.willQos;
       _willRetain = c.willRetain;
@@ -137,10 +145,27 @@ class _ConnectionFormPageState extends ConsumerState<ConnectionFormPage> {
   @override
   void dispose() {
     for (final c in [
-      _name, _host, _port, _path, _clientId, _username, _password,
-      _keepAlive, _connectTimeout, _reconnectInterval, _willTopic, _willPayload,
-      _sessionExpiry, _receiveMaximum, _maximumPacketSize, _topicAliasMaximum,
-      _willDelay, _willExpiry, _willContentType, _willResponseTopic, _willCorrelation,
+      _name,
+      _host,
+      _port,
+      _path,
+      _clientId,
+      _username,
+      _password,
+      _keepAlive,
+      _connectTimeout,
+      _reconnectInterval,
+      _willTopic,
+      _willPayload,
+      _sessionExpiry,
+      _receiveMaximum,
+      _maximumPacketSize,
+      _topicAliasMaximum,
+      _willDelay,
+      _willExpiry,
+      _willContentType,
+      _willResponseTopic,
+      _willCorrelation,
     ]) {
       c.dispose();
     }
@@ -195,22 +220,32 @@ class _ConnectionFormPageState extends ConsumerState<ConnectionFormPage> {
   static String? _blankToNull(String s) => s.trim().isEmpty ? null : s.trim();
 
   Widget _numberField(TextEditingController c, String label, ConnectionField field, {String? hint, Key? key}) =>
-      TextField(
-        key: key,
-        controller: c,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(labelText: label, helperText: hint, helperMaxLines: 2, errorText: _err(field)),
+      LabeledField(
+        label: label,
+        child: TextField(
+          key: key,
+          controller: c,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          style: _monoInput,
+          decoration: InputDecoration(hintText: hint, errorText: _err(field), errorMaxLines: 2),
+        ),
       );
+
+  static const _monoInput = TextStyle(fontFamily: AppTheme.mono, fontSize: 14);
+
+  /// Turns TLS on or off by switching to the matching protocol.
+  void _setTls(bool on) {
+    final next = MqttProtocol.values.firstWhere((p) => p.isWebSocket == _protocol.isWebSocket && p.isSecure == on);
+    _changeProtocol(next);
+  }
 
   Future<void> _save() async {
     final repo = ref.read(connectionRepositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     final config = _buildConfig();
-    final others = (await repo.getAll())
-        .where((c) => c.id != widget.connectionId)
-        .map((c) => c.name);
+    final others = (await repo.getAll()).where((c) => c.id != widget.connectionId).map((c) => c.name);
     if (!mounted) return;
     final errors = validateConnection(config, existingNames: others);
     setState(() => _errors = errors);
@@ -221,13 +256,17 @@ class _ConnectionFormPageState extends ConsumerState<ConnectionFormPage> {
       await repo.update(config);
       final session = ref.read(sessionControllerProvider);
       if (session.isActive(config.id!)) {
-        messenger.showSnackBar(SnackBar(
-          content: Text(l10n.reconnectToApply),
-          action: SnackBarAction(
-            label: l10n.reconnect,
-            onPressed: () => ref.read(sessionControllerProvider.notifier).connect(config.id!),
+        // Grab the controller now: this page (and its ref) is gone by the
+        // time the user taps Reconnect.
+        final controller = ref.read(sessionControllerProvider.notifier);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.reconnectToApply),
+            showCloseIcon: true,
+            duration: const Duration(seconds: 10),
+            action: SnackBarAction(label: l10n.reconnect, onPressed: () => controller.connect(config.id!)),
           ),
-        ));
+        );
       }
     } else {
       final id = await repo.create(config);
@@ -268,464 +307,432 @@ class _ConnectionFormPageState extends ConsumerState<ConnectionFormPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
     final digits = [FilteringTextInputFormatter.digitsOnly];
+    final willOn = _willTopic.text.trim().isNotEmpty;
+    final tls = _protocol.isSecure;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEdit ? l10n.editConnection : l10n.newConnection),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(
-              key: const Key('saveConnection'),
-              onPressed: _saving || _loading ? null : _save,
-              child: Text(l10n.save),
-            ),
+    Widget numberIn(TextEditingController ctl, String label, ConnectionField field, {bool enabled = true}) =>
+        LabeledField(
+          label: label,
+          child: TextField(
+            controller: ctl,
+            enabled: enabled,
+            keyboardType: TextInputType.number,
+            inputFormatters: digits,
+            style: _monoInput,
+            decoration: InputDecoration(errorText: _err(field), errorMaxLines: 2),
           ),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-                  children: [
-                    _SectionTitle(l10n.sectionGeneral),
-                    TextField(
-                      key: const Key('fieldName'),
-                      controller: _name,
-                      autofocus: !_isEdit,
-                      decoration: InputDecoration(
-                        labelText: '${l10n.fieldName} *',
-                        errorText: _err(ConnectionField.name),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _ResponsiveRow(children: [
-                      (flex: 3, child: DropdownButtonFormField<MqttProtocol>(
-                        key: const Key('fieldProtocol'),
-                        initialValue: _protocol,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l10n.fieldProtocol),
-                        items: [
-                          for (final p in MqttProtocol.values)
-                            DropdownMenuItem(
-                              value: p,
-                              child: Text('${p.scheme}://', overflow: TextOverflow.ellipsis),
-                            ),
-                        ],
-                        onChanged: (p) => p == null ? null : _changeProtocol(p),
-                      )),
-                      (flex: 5, child: TextField(
-                        key: const Key('fieldHost'),
-                        controller: _host,
-                        keyboardType: TextInputType.url,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: '${l10n.fieldHost} *',
-                          errorText: _err(ConnectionField.host),
-                        ),
-                      )),
-                      (flex: 2, child: TextField(
-                        key: const Key('fieldPort'),
-                        controller: _port,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: digits,
-                        decoration: InputDecoration(
-                          labelText: '${l10n.fieldPort} *',
-                          errorText: _err(ConnectionField.port),
-                        ),
-                      )),
-                    ]),
-                    if (_protocol.isWebSocket) ...[
-                      const SizedBox(height: 16),
-                      TextField(
-                        key: const Key('fieldPath'),
-                        controller: _path,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: l10n.fieldPath,
-                          errorText: _err(ConnectionField.path),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 16),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            key: const Key('fieldClientId'),
-                            controller: _clientId,
-                            autocorrect: false,
-                            decoration: InputDecoration(
-                              labelText: '${l10n.fieldClientId} *',
-                              errorText: _err(ConnectionField.clientId),
-                              helperText: isLongClientId(_clientId.text)
-                                  ? l10n.clientIdLongWarning
-                                  : null,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: OutlinedButton(
-                            onPressed: () => _clientId.text = ConnectionConfig.generateClientId(),
-                            child: Text(l10n.generate),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    _ResponsiveRow(children: [
-                      (flex: 1, child: TextField(
-                        controller: _username,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: l10n.fieldUsername,
-                          hintText: l10n.optional,
-                        ),
-                      )),
-                      (flex: 1, child: TextField(
-                        key: const Key('fieldPassword'),
-                        controller: _password,
-                        obscureText: _obscurePassword,
-                        decoration: InputDecoration(
-                          labelText: l10n.fieldPassword,
-                          helperText: l10n.passwordHint,
-                          suffixIcon: IconButton(
-                            icon: Icon(_obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
-                            onPressed: () =>
-                                setState(() => _obscurePassword = !_obscurePassword),
-                          ),
-                        ),
-                      )),
-                    ]),
+        );
 
-                    _SectionTitle(l10n.sectionMqtt),
-                    Text(l10n.fieldVersion, style: theme.textTheme.bodyMedium),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: SegmentedButton<MqttVersion>(
-                        key: const Key('fieldVersion'),
-                        segments: const [
-                          ButtonSegment(value: MqttVersion.v311, label: Text('3.1.1')),
-                          ButtonSegment(value: MqttVersion.v5, label: Text('5.0')),
-                        ],
-                        selected: {_version},
-                        showSelectedIcon: false,
-                        onSelectionChanged: (v) => setState(() => _version = v.first),
+    final general = FormSection(
+      title: l10n.sectionGeneral,
+      children: [
+        LabeledField(
+          label: '${l10n.fieldName} *',
+          child: TextField(
+            key: const Key('fieldName'),
+            controller: _name,
+            autofocus: !_isEdit,
+            decoration: InputDecoration(errorText: _err(ConnectionField.name)),
+          ),
+        ),
+        FormRow(
+          flex: const [5, 14, 4],
+          children: [
+            LabeledField(
+              label: l10n.fieldProtocol,
+              // Keyed on the protocol so "Use TLS" also updates the dropdown.
+              child: KeyedSubtree(
+                key: ValueKey(_protocol),
+                child: DropdownButtonFormField<MqttProtocol>(
+                  // Styled like the popup menus: rounded, raised fill, soft shadow.
+                  dropdownColor: menuFill(context),
+                  borderRadius: menuRadius,
+                  elevation: 8,
+                  menuMaxHeight: 360,
+                  key: const Key('fieldProtocol'),
+                  initialValue: _protocol,
+                  isExpanded: true,
+                  isDense: true,
+                  items: [
+                    for (final p in MqttProtocol.values)
+                      DropdownMenuItem(
+                        value: p,
+                        child: Text('${p.scheme}://', overflow: TextOverflow.ellipsis),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.fieldCleanSession),
-                      value: _cleanSession,
-                      onChanged: (v) => setState(() => _cleanSession = v),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.fieldAutoReconnect),
-                      value: _autoReconnect,
-                      onChanged: (v) => setState(() => _autoReconnect = v),
-                    ),
-                    const SizedBox(height: 8),
-                    _ResponsiveRow(children: [
-                      (flex: 1, child: TextField(
-                        controller: _keepAlive,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: digits,
-                        decoration: InputDecoration(
-                          labelText: l10n.fieldKeepAlive,
-                          errorText: _err(ConnectionField.keepAlive),
-                        ),
-                      )),
-                      (flex: 1, child: TextField(
-                        controller: _connectTimeout,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: digits,
-                        decoration: InputDecoration(
-                          labelText: l10n.fieldConnectTimeout,
-                          errorText: _err(ConnectionField.connectTimeout),
-                        ),
-                      )),
-                      (flex: 1, child: TextField(
-                        controller: _reconnectInterval,
-                        enabled: _autoReconnect,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: digits,
-                        decoration: InputDecoration(
-                          labelText: l10n.fieldReconnectInterval,
-                          errorText: _err(ConnectionField.reconnectInterval),
-                        ),
-                      )),
-                    ]),
-
-                    if (_version == MqttVersion.v5) ...[
-                      _SectionTitle(l10n.sectionMqtt5),
-                      _ResponsiveRow(children: [
-                        (flex: 1, child: _numberField(_sessionExpiry, l10n.fieldSessionExpiry,
-                            ConnectionField.sessionExpiry,
-                            hint: l10n.sessionExpiryHint, key: const Key('fieldSessionExpiry'))),
-                        (flex: 1, child: _numberField(_receiveMaximum, l10n.fieldReceiveMaximum,
-                            ConnectionField.receiveMaximum)),
-                      ]),
-                      const SizedBox(height: 12),
-                      _ResponsiveRow(children: [
-                        (flex: 1, child: _numberField(_maximumPacketSize, l10n.fieldMaximumPacketSize,
-                            ConnectionField.maximumPacketSize)),
-                        (flex: 1, child: _numberField(_topicAliasMaximum, l10n.fieldTopicAliasMaximum,
-                            ConnectionField.topicAliasMaximum)),
-                      ]),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(l10n.fieldRequestResponseInfo),
-                        value: _requestResponseInfo,
-                        onChanged: (v) => setState(() => _requestResponseInfo = v),
-                      ),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(l10n.fieldRequestProblemInfo),
-                        value: _requestProblemInfo,
-                        onChanged: (v) => setState(() => _requestProblemInfo = v),
-                      ),
-                      UserPropertiesEditor(
-                        key: ValueKey('connProps$_editorsGeneration'),
-                        keyPrefix: 'connProp',
-                        initial: _userProperties,
-                        onChanged: (v) => _userProperties = v,
-                      ),
-                    ],
-
-                    _SectionTitle(l10n.sectionWill),
-                    Text(
-                      l10n.willHint,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      key: const Key('fieldWillTopic'),
-                      controller: _willTopic,
-                      style: const TextStyle(fontFamily: 'monospace'),
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        labelText: l10n.fieldWillTopic,
-                        errorText: _err(ConnectionField.willTopic),
-                      ),
-                    ),
-                    if (_willTopic.text.trim().isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      TextField(
-                        key: const Key('fieldWillPayload'),
-                        controller: _willPayload,
-                        minLines: 1,
-                        maxLines: 4,
-                        style: const TextStyle(fontFamily: 'monospace'),
-                        decoration: InputDecoration(labelText: l10n.fieldWillPayload),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          SegmentedButton<int>(
-                            segments: [
-                              for (final q in [0, 1, 2]) ButtonSegment(value: q, label: Text(l10n.qosLabel(q))),
-                            ],
-                            selected: {_willQos},
-                            showSelectedIcon: false,
-                            onSelectionChanged: (v) => setState(() => _willQos = v.first),
-                          ),
-                          const SizedBox(width: 12),
-                          FilterChip(
-                            label: Text(l10n.retain),
-                            selected: _willRetain,
-                            onSelected: (v) => setState(() => _willRetain = v),
-                          ),
-                        ],
-                      ),
-                      if (_version == MqttVersion.v5)
-                        ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          childrenPadding: const EdgeInsets.only(bottom: 8),
-                          title: Text(l10n.willProperties),
-                          children: [
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(l10n.fieldPayloadFormatIndicator),
-                              value: _willPayloadFormat,
-                              onChanged: (v) => setState(() => _willPayloadFormat = v),
-                            ),
-                            _ResponsiveRow(children: [
-                              (flex: 1, child: _numberField(_willDelay, l10n.fieldWillDelay, ConnectionField.willDelay)),
-                              (flex: 1, child: _numberField(_willExpiry, l10n.fieldMessageExpiry, ConnectionField.willExpiry)),
-                            ]),
-                            const SizedBox(height: 12),
-                            _ResponsiveRow(children: [
-                              (flex: 1, child: TextField(
-                                controller: _willContentType,
-                                decoration: InputDecoration(labelText: l10n.fieldContentType),
-                              )),
-                              (flex: 1, child: TextField(
-                                controller: _willResponseTopic,
-                                decoration: InputDecoration(labelText: l10n.fieldResponseTopic),
-                              )),
-                            ]),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _willCorrelation,
-                              decoration: InputDecoration(labelText: l10n.fieldCorrelationData),
-                            ),
-                            const SizedBox(height: 12),
-                            UserPropertiesEditor(
-                              key: ValueKey('willProps$_editorsGeneration'),
-                              keyPrefix: 'willProp',
-                              initial: _willUserProperties,
-                              onChanged: (v) => _willUserProperties = v,
-                            ),
-                          ],
-                        ),
-                    ],
-
-                    _SectionTitle(l10n.sectionTls),
-                    if (!_protocol.isSecure)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          l10n.tlsOnlySecure,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    _PemTile(
-                      label: l10n.tlsCaCert,
-                      value: _caCert,
-                      onPick: () => _pickPem((t) => _caCert = t),
-                      onClear: () => setState(() => _caCert = null),
-                    ),
-                    _PemTile(
-                      label: l10n.tlsClientCert,
-                      value: _clientCert,
-                      onPick: () => _pickPem((t) => _clientCert = t),
-                      onClear: () => setState(() => _clientCert = null),
-                    ),
-                    _PemTile(
-                      label: l10n.tlsClientKey,
-                      value: _clientKey,
-                      onPick: () => _pickPem((t) => _clientKey = t),
-                      onClear: () => setState(() => _clientKey = null),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.tlsAllowInvalid),
-                      subtitle: _allowInvalidCert
-                          ? Text(
-                              l10n.tlsAllowInvalidWarning,
-                              style: TextStyle(color: theme.colorScheme.error),
-                            )
-                          : null,
-                      value: _allowInvalidCert,
-                      onChanged: (v) => setState(() => _allowInvalidCert = v),
-                    ),
                   ],
+                  onChanged: (p) => p == null ? null : _changeProtocol(p),
                 ),
               ),
             ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 28, bottom: 12),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-          letterSpacing: 0.8,
+            LabeledField(
+              label: '${l10n.fieldHost} *',
+              child: TextField(
+                key: const Key('fieldHost'),
+                controller: _host,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                style: _monoInput,
+                decoration: InputDecoration(errorText: _err(ConnectionField.host), errorMaxLines: 2),
+              ),
+            ),
+            LabeledField(
+              label: '${l10n.fieldPort} *',
+              child: TextField(
+                key: const Key('fieldPort'),
+                controller: _port,
+                keyboardType: TextInputType.number,
+                inputFormatters: digits,
+                style: _monoInput,
+                decoration: InputDecoration(errorText: _err(ConnectionField.port), errorMaxLines: 2),
+              ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-}
-
-/// Side by side on wide forms, stacked on phones.
-class _ResponsiveRow extends StatelessWidget {
-  const _ResponsiveRow({required this.children});
-
-  final List<({int flex, Widget child})> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      if (constraints.maxWidth < 520) {
-        return Column(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const SizedBox(height: 16),
-              children[i].child,
+        if (_protocol.isWebSocket)
+          LabeledField(
+            label: l10n.fieldPath,
+            child: TextField(
+              key: const Key('fieldPath'),
+              controller: _path,
+              autocorrect: false,
+              style: _monoInput,
+              decoration: InputDecoration(errorText: _err(ConnectionField.path)),
+            ),
+          ),
+        LabeledField(
+          label: '${l10n.fieldClientId} *',
+          hint: isLongClientId(_clientId.text) ? l10n.clientIdLongWarning : null,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const Key('fieldClientId'),
+                  controller: _clientId,
+                  autocorrect: false,
+                  style: _monoInput,
+                  decoration: InputDecoration(errorText: _err(ConnectionField.clientId)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 42),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  side: BorderSide(color: c.fieldBorder),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                ),
+                onPressed: () => _clientId.text = ConnectionConfig.generateClientId(),
+                child: Text(l10n.generate),
+              ),
             ],
+          ),
+        ),
+        FormRow(
+          children: [
+            LabeledField(
+              label: l10n.fieldUsername,
+              child: TextField(
+                controller: _username,
+                autocorrect: false,
+                decoration: InputDecoration(hintText: l10n.optional),
+              ),
+            ),
+            LabeledField(
+              label: l10n.fieldPassword,
+              child: TextField(
+                key: const Key('fieldPassword'),
+                controller: _password,
+                obscureText: _obscurePassword,
+                decoration: InputDecoration(
+                  hintText: l10n.passwordHint,
+                  suffixIcon: IconButton(
+                    iconSize: 18,
+                    icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                  ),
+                ),
+              ),
+            ),
           ],
-        );
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(width: 12),
-            Expanded(flex: children[i].flex, child: children[i].child),
+        ),
+      ],
+    );
+
+    final mqtt = FormSection(
+      title: l10n.sectionMqtt,
+      children: [
+        // Version on the left, the checkboxes pushed to the right edge (as
+        // drawn); they wrap underneath on narrow screens.
+        LayoutBuilder(
+          builder: (context, box) {
+            final version = Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.fieldVersionShort,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.text),
+                ),
+                const SizedBox(width: 16),
+                PillSegments<MqttVersion>(
+                  key: const Key('fieldVersion'),
+                  values: const [MqttVersion.v311, MqttVersion.v5],
+                  labels: const ['3.1.1', '5.0'],
+                  selected: _version,
+                  height: 32,
+                  fontSize: 13,
+                  onChanged: (v) => setState(() => _version = v),
+                ),
+              ],
+            );
+            final checks = Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                CheckRow(
+                  label: _version == MqttVersion.v5 ? l10n.fieldCleanStart : l10n.fieldCleanSession,
+                  value: _cleanSession,
+                  onChanged: (v) => setState(() => _cleanSession = v),
+                ),
+                CheckRow(
+                  label: l10n.fieldAutoReconnect,
+                  value: _autoReconnect,
+                  onChanged: (v) => setState(() => _autoReconnect = v),
+                ),
+              ],
+            );
+            if (box.maxWidth < 520) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [version, const SizedBox(height: 10), checks],
+              );
+            }
+            return Row(
+              children: [
+                version,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Align(alignment: Alignment.centerRight, child: checks),
+                ),
+              ],
+            );
+          },
+        ),
+        FormRow(
+          children: [
+            numberIn(_keepAlive, l10n.fieldKeepAlive, ConnectionField.keepAlive),
+            numberIn(_connectTimeout, l10n.fieldConnectTimeout, ConnectionField.connectTimeout),
+            numberIn(
+              _reconnectInterval,
+              l10n.fieldReconnectInterval,
+              ConnectionField.reconnectInterval,
+              enabled: _autoReconnect,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final tlsBox = FormSection(
+      title: l10n.sectionTls,
+      boxed: true,
+      children: [
+        CheckRow(checkboxKey: const Key('fieldUseTls'), label: l10n.useTls, value: tls, onChanged: _setTls),
+        FormRow(
+          children: [
+            FilePickButton(
+              label: l10n.tlsCaCert,
+              isSet: _caCert != null,
+              enabled: tls,
+              clearTooltip: l10n.removeFile,
+              onPick: () => _pickPem((t) => _caCert = t),
+              onClear: () => setState(() => _caCert = null),
+            ),
+            FilePickButton(
+              label: l10n.tlsClientCert,
+              isSet: _clientCert != null,
+              enabled: tls,
+              clearTooltip: l10n.removeFile,
+              onPick: () => _pickPem((t) => _clientCert = t),
+              onClear: () => setState(() => _clientCert = null),
+            ),
+            FilePickButton(
+              label: l10n.tlsClientKey,
+              isSet: _clientKey != null,
+              enabled: tls,
+              clearTooltip: l10n.removeFile,
+              onPick: () => _pickPem((t) => _clientKey = t),
+              onClear: () => setState(() => _clientKey = null),
+            ),
+          ],
+        ),
+        CheckRow(
+          label: l10n.tlsAllowInvalid,
+          value: _allowInvalidCert,
+          onChanged: tls ? (v) => setState(() => _allowInvalidCert = v) : null,
+        ),
+        if (tls && _allowInvalidCert)
+          Text(l10n.tlsAllowInvalidWarning, style: TextStyle(fontSize: 12, color: c.danger)),
+      ],
+    );
+
+    final mqtt5 = FormSection(
+      title: l10n.sectionMqtt5Props,
+      boxed: true,
+      children: [
+        FormRow(
+          children: [
+            _numberField(
+              _sessionExpiry,
+              l10n.fieldSessionExpiry,
+              ConnectionField.sessionExpiry,
+              hint: l10n.sessionExpiryHint,
+              key: const Key('fieldSessionExpiry'),
+            ),
+            _numberField(_receiveMaximum, l10n.fieldReceiveMaximum, ConnectionField.receiveMaximum, hint: '65535'),
+          ],
+        ),
+        FormRow(
+          children: [
+            _numberField(_topicAliasMaximum, l10n.fieldTopicAliasMaximum, ConnectionField.topicAliasMaximum, hint: '0'),
+            _numberField(_maximumPacketSize, l10n.fieldMaximumPacketSize, ConnectionField.maximumPacketSize),
+          ],
+        ),
+        Wrap(
+          spacing: 20,
+          runSpacing: 4,
+          children: [
+            CheckRow(
+              label: l10n.fieldRequestResponseInfo,
+              value: _requestResponseInfo,
+              onChanged: (v) => setState(() => _requestResponseInfo = v),
+            ),
+            CheckRow(
+              label: l10n.fieldRequestProblemInfo,
+              value: _requestProblemInfo,
+              onChanged: (v) => setState(() => _requestProblemInfo = v),
+            ),
+          ],
+        ),
+        UserPropertiesEditor(
+          key: ValueKey('connProps$_editorsGeneration'),
+          keyPrefix: 'connProp',
+          initial: _userProperties,
+          onChanged: (v) => _userProperties = v,
+        ),
+      ],
+    );
+
+    final will = CollapsibleBox(
+      key: const Key('willBox'),
+      title: '${l10n.sectionWill} · ${willOn ? l10n.stateOn : l10n.stateOff}',
+      expanded: _willOpen,
+      onToggle: () => setState(() => _willOpen = !_willOpen),
+      children: [
+        Text(l10n.willHint, style: TextStyle(fontSize: 13, color: c.muted)),
+        LabeledField(
+          label: l10n.fieldWillTopic,
+          child: TextField(
+            key: const Key('fieldWillTopic'),
+            controller: _willTopic,
+            style: _monoInput,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(errorText: _err(ConnectionField.willTopic)),
+          ),
+        ),
+        if (willOn) ...[
+          LabeledField(
+            label: l10n.fieldWillPayload,
+            child: TextField(
+              key: const Key('fieldWillPayload'),
+              controller: _willPayload,
+              minLines: 2,
+              maxLines: 4,
+              style: _monoInput,
+            ),
+          ),
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l10n.fieldQos,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.text),
+              ),
+              PillSegments<int>(
+                values: const [0, 1, 2],
+                labels: const ['0', '1', '2'],
+                selected: _willQos,
+                height: 32,
+                fontSize: 13,
+                onChanged: (v) => setState(() => _willQos = v),
+              ),
+              CheckRow(label: l10n.retain, value: _willRetain, onChanged: (v) => setState(() => _willRetain = v)),
+            ],
+          ),
+          if (_version == MqttVersion.v5) ...[
+            FormLegend(l10n.willProperties),
+            CheckRow(
+              label: l10n.fieldPayloadFormatIndicator,
+              value: _willPayloadFormat,
+              onChanged: (v) => setState(() => _willPayloadFormat = v),
+            ),
+            FormRow(
+              children: [
+                _numberField(_willDelay, l10n.fieldWillDelay, ConnectionField.willDelay),
+                _numberField(_willExpiry, l10n.fieldMessageExpiry, ConnectionField.willExpiry),
+              ],
+            ),
+            FormRow(
+              children: [
+                LabeledField(
+                  label: l10n.fieldContentType,
+                  child: TextField(controller: _willContentType),
+                ),
+                LabeledField(
+                  label: l10n.fieldResponseTopic,
+                  child: TextField(controller: _willResponseTopic, style: _monoInput),
+                ),
+              ],
+            ),
+            LabeledField(
+              label: l10n.fieldCorrelationData,
+              child: TextField(controller: _willCorrelation),
+            ),
+            UserPropertiesEditor(
+              key: ValueKey('willProps$_editorsGeneration'),
+              keyPrefix: 'willProp',
+              initial: _willUserProperties,
+              onChanged: (v) => _willUserProperties = v,
+            ),
           ],
         ],
-      );
-    });
-  }
-}
+      ],
+    );
 
-class _PemTile extends StatelessWidget {
-  const _PemTile({
-    required this.label,
-    required this.value,
-    required this.onPick,
-    required this.onClear,
-  });
-
-  final String label;
-  final String? value;
-  final VoidCallback onPick;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final isSet = value != null;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(isSet ? Icons.verified_outlined : Icons.description_outlined),
-      title: Text(label),
-      subtitle: Text(isSet ? l10n.fileSet : l10n.fileNotSet),
-      trailing: Wrap(
-        spacing: 8,
-        children: [
-          if (isSet) TextButton(onPressed: onClear, child: Text(l10n.removeFile)),
-          OutlinedButton(onPressed: onPick, child: Text(l10n.chooseFile)),
-        ],
-      ),
+    return FormCard(
+      title: _isEdit ? l10n.editConnection : l10n.newConnection,
+      closeTooltip: l10n.close,
+      onClose: () => context.pop(),
+      actions: [
+        FormButtons.cancel(label: l10n.cancel, onPressed: () => context.pop()),
+        FormButtons.primary(
+          key: const Key('saveConnection'),
+          label: l10n.saveConnection,
+          onPressed: _saving || _loading ? null : _save,
+        ),
+      ],
+      children: _loading
+          ? const [
+              Center(
+                child: Padding(padding: EdgeInsets.all(48), child: CircularProgressIndicator()),
+              ),
+            ]
+          : [general, mqtt, tlsBox, if (_version == MqttVersion.v5) mqtt5, will],
     );
   }
 }

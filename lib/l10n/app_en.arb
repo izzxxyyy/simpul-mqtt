@@ -333,5 +333,78 @@
     }
   },
   "bgText": "Keeping the MQTT connection open in the background.",
-  "bgChannelName": "MQTT connection"
+  "bgChannelName": "MQTT connection",
+  "toggleTheme": "Switch light or dark theme",
+  "unfiltered": "Unfiltered",
+  "paused": "Paused",
+  "everyTopic": "Every topic on this connection",
+  "pauseSubscription": "Pause",
+  "resumeSubscription": "Resume",
+  "fieldFormat": "Format",
+  "useTls": "Use TLS (switches protocol to mqtts:// or wss://)",
+  "saveConnection": "Save connection",
+  "stateOn": "on",
+  "stateOff": "off",
+  "fieldVersionShort": "Version",
+  "fieldCleanStart": "Clean start",
+  "subscribe": "Subscribe",
+  "activeSubscribed": "Active (subscribed)",
+  "payloadDisplay": "Payload display",
+  "qosAtMostOnce": "At most once",
+  "qosAtLeastOnce": "At least once",
+  "qosExactlyOnce": "Exactly once",
+  "fieldTopicFilter": "Topic filter",
+  "topicFilterHint": "+ matches one level, # matches the rest (only at the end).",
+  "sectionMqtt5Props": "MQTT 5 properties",
+  "propertyRemove": "Remove property",
+  "disconnectToEdit": "Disconnect to edit",
+  "prettyJson": "Format JSON",
+  "showRawJson": "Show as received",
+  "about": "About",
+  "appDescription": "A cross-platform MQTT client for desktop and Android.",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseNotes": "Release notes",
+  "sourceCode": "Source on GitHub",
+  "reportIssue": "Report an issue",
+  "openSourceLicenses": "Open-source licenses",
+  "copyrightLine": "© {year} {author} · {license} License",
+  "@copyrightLine": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "author": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "madeBy": "Made by {author}",
+  "@madeBy": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOpenFailed": "Couldn't open the link.",
+  "phoneListHint": "Tap a connection to open it. Long-press to edit, duplicate or delete.",
+  "subscriptionCount": "{count, plural, =0{No subscriptions} =1{1 subscription} other{{count} subscriptions}}",
+  "@subscriptionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compactJson": "Put JSON on one line"
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/mqtt/mqtt_gateway.dart';
 import '../../l10n/app_localizations.dart';
 import '../session/session_controller.dart';
@@ -61,9 +62,11 @@ extension ConnectionLabels on AppLocalizations {
 
 /// Status colour: green connected, amber in progress, red error, grey idle.
 Color statusColor(ColorScheme scheme, ConnectionStatus s) => switch (s) {
-      ConnectionStatus.connected => const Color(0xFF1F9D55),
-      ConnectionStatus.connecting || ConnectionStatus.reconnecting =>
-        const Color(0xFFD98E04),
+      ConnectionStatus.connected => _palette(scheme).ok,
+      ConnectionStatus.connecting || ConnectionStatus.reconnecting => _palette(scheme).warn,
       ConnectionStatus.error => scheme.error,
-      ConnectionStatus.disconnected => scheme.outline,
+      ConnectionStatus.disconnected => scheme.onSurfaceVariant,
     };
+
+AppColors _palette(ColorScheme scheme) =>
+    scheme.brightness == Brightness.dark ? AppColors.dark : AppColors.light;

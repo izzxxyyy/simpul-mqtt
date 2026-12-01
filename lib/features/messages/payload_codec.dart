@@ -108,7 +108,8 @@ String? _cleanText(Uint8List bytes) {
 }
 
 /// Renders [bytes] for display using [format]; payloads over [maxBytes] are cut and get a trailing '\n…'.
-DisplayedPayload formatPayload(Uint8List bytes, PayloadFormat format, {int maxBytes = 65536}) {
+/// With [pretty] false, JSON is shown as received instead of indented.
+DisplayedPayload formatPayload(Uint8List bytes, PayloadFormat format, {int maxBytes = 65536, bool pretty = true}) {
   final truncated = bytes.length > maxBytes;
   final head = truncated ? Uint8List.sublistView(bytes, 0, maxBytes) : bytes;
   final tail = truncated ? _truncationSuffix : '';
@@ -137,7 +138,8 @@ DisplayedPayload formatPayload(Uint8List bytes, PayloadFormat format, {int maxBy
       final text = utf8.decode(textHead(), allowMalformed: true);
       if (!truncated) {
         try {
-          return DisplayedPayload(_prettyJson.convert(jsonDecode(text)), PayloadFormat.json);
+          final v = jsonDecode(text);
+          return DisplayedPayload(pretty ? _prettyJson.convert(v) : text.trim(), PayloadFormat.json);
         } on FormatException {
           // fall through to text
         }
@@ -150,7 +152,9 @@ DisplayedPayload formatPayload(Uint8List bytes, PayloadFormat format, {int maxBy
       if (!truncated) {
         try {
           final v = jsonDecode(text);
-          if (v is Map || v is List) return DisplayedPayload(_prettyJson.convert(v), PayloadFormat.json);
+          if (v is Map || v is List) {
+            return DisplayedPayload(pretty ? _prettyJson.convert(v) : text.trim(), PayloadFormat.json);
+          }
         } on FormatException {
           // plain text
         }

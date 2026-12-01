@@ -67,7 +67,7 @@ void main() {
     await settle(tester);
   }
 
-  appTest('received messages appear, JSON pretty-printed', (tester) async {
+  appTest('received messages appear; the JSON button pretty-prints', (tester) async {
     await seed(tester, topics: ['home/#']);
     await pumpApp(tester);
     await connect(tester);
@@ -76,7 +76,13 @@ void main() {
     await settle(tester);
 
     expect(find.text('home/kitchen'), findsOneWidget);
+    expect(find.text('{"t":21}'), findsOneWidget); // as received
+    await tester.tap(find.byKey(const Key('prettyToggle')));
+    await tester.pumpAndSettle();
     expect(find.text('{\n  "t": 21\n}'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('prettyToggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('{"t":21}'), findsOneWidget);
     expect(find.textContaining('Retained'), findsOneWidget);
     expect(find.text('1 message'), findsOneWidget);
   });
@@ -115,7 +121,9 @@ void main() {
 
     expect(hub.last.published.single.topic, 'cmd/light');
     expect(find.text('1 message'), findsOneWidget);
-    expect(find.text('{\n  "on": true\n}'), findsOneWidget);
+    // Shown in the card (and still in the payload field).
+    expect(find.text('{"on": true}'), findsNWidgets(2));
+    expect(find.byKey(const Key('prettyToggle')), findsOneWidget);
   });
 
   appTest('publish warns about invalid JSON and refuses wildcards', (tester) async {
@@ -139,7 +147,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Local'));
     await tester.pumpAndSettle();
-    final send = tester.widget<IconButton>(find.byKey(const Key('publishSend')));
+    final send = tester.widget<FilledButton>(find.byKey(const Key('publishSend')));
     expect(send.onPressed, isNull);
   });
 
@@ -165,7 +173,28 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('p/#'));
     await tester.pumpAndSettle();
-    expect(find.text('MESSAGES'), findsOneWidget);
+    expect(find.byKey(const Key('messageSearch')), findsOneWidget);
     expect(find.byKey(const Key('publishPayload')), findsOneWidget);
+  });
+
+  appTest('the payload { } button formats JSON and folds it back', (tester) async {
+    await seed(tester);
+    await pumpApp(tester);
+    await tester.tap(find.text('Local'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('publishPayload')), 'hello');
+    await tester.pump();
+    expect(find.byKey(const Key('payloadPretty')), findsNothing); // not JSON
+
+    await tester.enterText(find.byKey(const Key('publishPayload')), '{"state":"OFF","n":[1]}');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('payloadPretty')));
+    await tester.pump();
+    String payload() => tester.widget<TextField>(find.byKey(const Key('publishPayload'))).controller!.text;
+    expect(payload(), '{\n  "state": "OFF",\n  "n": [\n    1\n  ]\n}');
+    await tester.tap(find.byKey(const Key('payloadPretty')));
+    await tester.pump();
+    expect(payload(), '{"state":"OFF","n":[1]}');
   });
 }

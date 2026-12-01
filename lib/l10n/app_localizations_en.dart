@@ -698,4 +698,139 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bgChannelName => 'MQTT connection';
+
+  @override
+  String get toggleTheme => 'Switch light or dark theme';
+
+  @override
+  String get unfiltered => 'Unfiltered';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get everyTopic => 'Every topic on this connection';
+
+  @override
+  String get pauseSubscription => 'Pause';
+
+  @override
+  String get resumeSubscription => 'Resume';
+
+  @override
+  String get fieldFormat => 'Format';
+
+  @override
+  String get useTls => 'Use TLS (switches protocol to mqtts:// or wss://)';
+
+  @override
+  String get saveConnection => 'Save connection';
+
+  @override
+  String get stateOn => 'on';
+
+  @override
+  String get stateOff => 'off';
+
+  @override
+  String get fieldVersionShort => 'Version';
+
+  @override
+  String get fieldCleanStart => 'Clean start';
+
+  @override
+  String get subscribe => 'Subscribe';
+
+  @override
+  String get activeSubscribed => 'Active (subscribed)';
+
+  @override
+  String get payloadDisplay => 'Payload display';
+
+  @override
+  String get qosAtMostOnce => 'At most once';
+
+  @override
+  String get qosAtLeastOnce => 'At least once';
+
+  @override
+  String get qosExactlyOnce => 'Exactly once';
+
+  @override
+  String get fieldTopicFilter => 'Topic filter';
+
+  @override
+  String get topicFilterHint =>
+      '+ matches one level, # matches the rest (only at the end).';
+
+  @override
+  String get sectionMqtt5Props => 'MQTT 5 properties';
+
+  @override
+  String get propertyRemove => 'Remove property';
+
+  @override
+  String get disconnectToEdit => 'Disconnect to edit';
+
+  @override
+  String get prettyJson => 'Format JSON';
+
+  @override
+  String get showRawJson => 'Show as received';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get appDescription =>
+      'A cross-platform MQTT client for desktop and Android.';
+
+  @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get releaseNotes => 'Release notes';
+
+  @override
+  String get sourceCode => 'Source on GitHub';
+
+  @override
+  String get reportIssue => 'Report an issue';
+
+  @override
+  String get openSourceLicenses => 'Open-source licenses';
+
+  @override
+  String copyrightLine(int year, String author, String license) {
+    return '© $year $author · $license License';
+  }
+
+  @override
+  String madeBy(String author) {
+    return 'Made by $author';
+  }
+
+  @override
+  String get linkOpenFailed => 'Couldn\'t open the link.';
+
+  @override
+  String get phoneListHint =>
+      'Tap a connection to open it. Long-press to edit, duplicate or delete.';
+
+  @override
+  String subscriptionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subscriptions',
+      one: '1 subscription',
+      zero: 'No subscriptions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get compactJson => 'Put JSON on one line';
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../mqtt/mqtt5_types.dart';
 
@@ -20,8 +21,8 @@ class UserPropertiesEditor extends StatefulWidget {
 
 class _Row {
   _Row(String name, String value)
-      : name = TextEditingController(text: name),
-        value = TextEditingController(text: value);
+    : name = TextEditingController(text: name),
+      value = TextEditingController(text: value);
 
   final TextEditingController name;
   final TextEditingController value;
@@ -44,28 +45,33 @@ class _UserPropertiesEditorState extends State<UserPropertiesEditor> {
   }
 
   void _emit() => widget.onChanged([
-        for (final r in _rows)
-          if (r.name.text.trim().isNotEmpty) UserProperty(r.name.text.trim(), r.value.text),
-      ]);
+    for (final r in _rows)
+      if (r.name.text.trim().isNotEmpty) UserProperty(r.name.text.trim(), r.value.text),
+  ]);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final c = AppColors.of(context);
+    const mono = TextStyle(fontFamily: AppTheme.mono, fontSize: 13);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.userProperties, style: theme.textTheme.labelLarge),
+        Text(
+          l10n.userProperties,
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.text),
+        ),
         for (var i = 0; i < _rows.length; i++)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: 8),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
                     key: Key('${widget.keyPrefix}Name$i'),
                     controller: _rows[i].name,
-                    decoration: InputDecoration(isDense: true, labelText: l10n.propertyName),
+                    style: mono,
+                    decoration: InputDecoration(hintText: l10n.propertyName),
                     onChanged: (_) => _emit(),
                   ),
                 ),
@@ -74,26 +80,47 @@ class _UserPropertiesEditorState extends State<UserPropertiesEditor> {
                   child: TextField(
                     key: Key('${widget.keyPrefix}Value$i'),
                     controller: _rows[i].value,
-                    decoration: InputDecoration(isDense: true, labelText: l10n.propertyValue),
+                    style: mono,
+                    decoration: InputDecoration(hintText: l10n.propertyValue),
                     onChanged: (_) => _emit(),
                   ),
                 ),
-                IconButton(
-                  tooltip: l10n.delete,
-                  icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: () {
-                    setState(() => _rows.removeAt(i).dispose());
-                    _emit();
-                  },
+                const SizedBox(width: 8),
+                Tooltip(
+                  message: l10n.propertyRemove,
+                  child: Material(
+                    color: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(color: c.line),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        setState(() => _rows.removeAt(i).dispose());
+                        _emit();
+                      },
+                      child: SizedBox.square(
+                        dimension: 40,
+                        child: Icon(Icons.delete_outline, size: 17, color: c.danger),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-        TextButton.icon(
+        const SizedBox(height: 8),
+        TextButton(
           key: Key('${widget.keyPrefix}Add'),
+          style: TextButton.styleFrom(
+            backgroundColor: c.accentSoft,
+            foregroundColor: c.accent,
+            minimumSize: const Size(0, 34),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+          ),
           onPressed: () => setState(() => _rows.add(_Row('', ''))),
-          icon: const Icon(Icons.add),
-          label: Text(l10n.addUserProperty),
+          child: Text('+ ${l10n.addUserProperty}'),
         ),
       ],
     );

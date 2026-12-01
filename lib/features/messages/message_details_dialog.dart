@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/mqtt/mqtt5_types.dart';
 import '../../l10n/app_localizations.dart';
 import 'message_repository.dart';
@@ -35,7 +36,7 @@ class _MessageDetailsDialog extends StatelessWidget {
       for (final u in p.userProperties) ('${l10n.userProperties}: ${u.name}', u.value),
     ];
     final theme = Theme.of(context);
-    final mono = theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace');
+    final mono = theme.textTheme.bodyMedium?.copyWith(fontFamily: AppTheme.mono);
     return AlertDialog(
       title: Text(l10n.messageDetails),
       content: SizedBox(

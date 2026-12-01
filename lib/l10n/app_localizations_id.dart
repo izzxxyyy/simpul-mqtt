@@ -700,4 +700,139 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bgChannelName => 'Koneksi MQTT';
+
+  @override
+  String get toggleTheme => 'Ganti tema terang atau gelap';
+
+  @override
+  String get unfiltered => 'Tanpa filter';
+
+  @override
+  String get paused => 'Dijeda';
+
+  @override
+  String get everyTopic => 'Semua topic pada koneksi ini';
+
+  @override
+  String get pauseSubscription => 'Jeda';
+
+  @override
+  String get resumeSubscription => 'Lanjutkan';
+
+  @override
+  String get fieldFormat => 'Format';
+
+  @override
+  String get useTls =>
+      'Gunakan TLS (mengganti protokol ke mqtts:// atau wss://)';
+
+  @override
+  String get saveConnection => 'Simpan koneksi';
+
+  @override
+  String get stateOn => 'aktif';
+
+  @override
+  String get stateOff => 'nonaktif';
+
+  @override
+  String get fieldVersionShort => 'Versi';
+
+  @override
+  String get fieldCleanStart => 'Clean start';
+
+  @override
+  String get subscribe => 'Subscribe';
+
+  @override
+  String get activeSubscribed => 'Aktif (ter-subscribe)';
+
+  @override
+  String get payloadDisplay => 'Tampilan payload';
+
+  @override
+  String get qosAtMostOnce => 'Paling banyak sekali';
+
+  @override
+  String get qosAtLeastOnce => 'Minimal sekali';
+
+  @override
+  String get qosExactlyOnce => 'Tepat sekali';
+
+  @override
+  String get fieldTopicFilter => 'Topic filter';
+
+  @override
+  String get topicFilterHint =>
+      '+ cocok dengan satu level, # cocok dengan sisanya (hanya di akhir).';
+
+  @override
+  String get sectionMqtt5Props => 'Properti MQTT 5';
+
+  @override
+  String get propertyRemove => 'Hapus properti';
+
+  @override
+  String get disconnectToEdit => 'Putuskan dulu untuk mengedit';
+
+  @override
+  String get prettyJson => 'Rapikan JSON';
+
+  @override
+  String get showRawJson => 'Tampilkan seperti diterima';
+
+  @override
+  String get about => 'Tentang';
+
+  @override
+  String get appDescription =>
+      'Klien MQTT lintas platform untuk desktop dan Android.';
+
+  @override
+  String versionLabel(String version) {
+    return 'Versi $version';
+  }
+
+  @override
+  String get releaseNotes => 'Catatan rilis';
+
+  @override
+  String get sourceCode => 'Kode sumber di GitHub';
+
+  @override
+  String get reportIssue => 'Laporkan masalah';
+
+  @override
+  String get openSourceLicenses => 'Lisensi open source';
+
+  @override
+  String copyrightLine(int year, String author, String license) {
+    return '© $year $author · Lisensi $license';
+  }
+
+  @override
+  String madeBy(String author) {
+    return 'Dibuat oleh $author';
+  }
+
+  @override
+  String get linkOpenFailed => 'Tautan tidak bisa dibuka.';
+
+  @override
+  String get phoneListHint =>
+      'Ketuk koneksi untuk membukanya. Tekan lama untuk mengedit, menduplikasi, atau menghapus.';
+
+  @override
+  String subscriptionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subscription',
+      zero: 'Belum ada subscription',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get compactJson => 'Jadikan JSON satu baris';
 }

@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/mqtt/mqtt5_types.dart';
+import '../../core/widgets/form_parts.dart';
+import '../../core/widgets/panel_parts.dart';
 import '../../core/widgets/user_properties_editor.dart';
 import '../../l10n/app_localizations.dart';
 import '../connections/connection_config.dart';
@@ -12,28 +15,24 @@ import 'subscription_validator.dart';
 
 extension SubscriptionLabels on AppLocalizations {
   String topicError(TopicError e) => switch (e) {
-        TopicError.required => errorRequired,
-        TopicError.wildcard => errTopicWildcard,
-        TopicError.invalidChar => errTopicInvalidChar,
-        TopicError.tooLong => errTopicTooLong,
-        TopicError.duplicate => errTopicDuplicate,
-      };
+    TopicError.required => errorRequired,
+    TopicError.wildcard => errTopicWildcard,
+    TopicError.invalidChar => errTopicInvalidChar,
+    TopicError.tooLong => errTopicTooLong,
+    TopicError.duplicate => errTopicDuplicate,
+  };
 
   String payloadFormat(PayloadFormat f) => switch (f) {
-        PayloadFormat.auto => payloadAuto,
-        PayloadFormat.text => payloadText,
-        PayloadFormat.json => payloadJson,
-        PayloadFormat.hex => payloadHex,
-        PayloadFormat.base64 => payloadBase64,
-      };
+    PayloadFormat.auto => payloadAuto,
+    PayloadFormat.text => payloadText,
+    PayloadFormat.json => payloadJson,
+    PayloadFormat.hex => payloadHex,
+    PayloadFormat.base64 => payloadBase64,
+  };
 }
 
 /// Opens the add (no [existing]) or edit dialog. Returns the saved id.
-Future<int?> showSubscriptionDialog(
-  BuildContext context, {
-  required int connectionId,
-  SubscriptionConfig? existing,
-}) =>
+Future<int?> showSubscriptionDialog(BuildContext context, {required int connectionId, SubscriptionConfig? existing}) =>
     showDialog<int>(
       context: context,
       builder: (_) => SubscriptionFormDialog(connectionId: connectionId, existing: existing),
@@ -55,6 +54,7 @@ class _SubscriptionFormDialogState extends ConsumerState<SubscriptionFormDialog>
   late int _qos;
   int? _color;
   late PayloadFormat _format;
+  late bool _enabled;
   TopicError? _topicError;
   bool _saving = false;
 
@@ -75,6 +75,7 @@ class _SubscriptionFormDialogState extends ConsumerState<SubscriptionFormDialog>
     _qos = e?.qos ?? 0;
     _color = e?.color;
     _format = e?.payloadFormat ?? PayloadFormat.auto;
+    _enabled = e?.enabled ?? true;
     final o = e?.options ?? const SubscribeOptions();
     _subscriptionId = TextEditingController(text: o.subscriptionIdentifier?.toString() ?? '');
     _noLocal = o.noLocal;
@@ -95,8 +96,7 @@ class _SubscriptionFormDialogState extends ConsumerState<SubscriptionFormDialog>
     super.dispose();
   }
 
-  List<SubscriptionConfig> get _siblings =>
-      ref.read(subscriptionsProvider(widget.connectionId)).value ?? const [];
+  List<SubscriptionConfig> get _siblings => ref.read(subscriptionsProvider(widget.connectionId)).value ?? const [];
 
   Future<void> _save() async {
     final topic = _topic.text.trim();
@@ -114,22 +114,22 @@ class _SubscriptionFormDialogState extends ConsumerState<SubscriptionFormDialog>
     final repo = ref.read(subscriptionRepositoryProvider);
     final alias = _alias.text.trim();
     final color = _color ?? nextSubscriptionColor(others.map((s) => s.color));
-    final config = (widget.existing ??
-            SubscriptionConfig(connectionId: widget.connectionId, topic: topic, color: color))
-        .copyWith(
-      topic: topic,
-      qos: _qos,
-      color: color,
-      alias: () => alias.isEmpty ? null : alias,
-      payloadFormat: _format,
-      options: SubscribeOptions(
-        subscriptionIdentifier: subId,
-        noLocal: _noLocal,
-        retainAsPublished: _retainAsPublished,
-        retainHandling: _retainHandling,
-        userProperties: _userProperties,
-      ),
-    );
+    final config =
+        (widget.existing ?? SubscriptionConfig(connectionId: widget.connectionId, topic: topic, color: color)).copyWith(
+          topic: topic,
+          qos: _qos,
+          color: color,
+          alias: () => alias.isEmpty ? null : alias,
+          payloadFormat: _format,
+          enabled: _enabled,
+          options: SubscribeOptions(
+            subscriptionIdentifier: subId,
+            noLocal: _noLocal,
+            retainAsPublished: _retainAsPublished,
+            retainHandling: _retainHandling,
+            userProperties: _userProperties,
+          ),
+        );
     final int id;
     if (widget.existing == null) {
       id = await repo.create(config);
@@ -143,151 +143,206 @@ class _SubscriptionFormDialogState extends ConsumerState<SubscriptionFormDialog>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final shownColor = _color ??
-        nextSubscriptionColor(
-            _siblings.where((s) => s.id != widget.existing?.id).map((s) => s.color));
+    final c = AppColors.of(context);
+    final shownColor =
+        _color ?? nextSubscriptionColor(_siblings.where((s) => s.id != widget.existing?.id).map((s) => s.color));
+    const mono = TextStyle(fontFamily: AppTheme.mono, fontSize: 14);
+    final isNew = widget.existing == null;
 
-    return AlertDialog(
-      title: Text(widget.existing == null ? l10n.newSubscription : l10n.editSubscription),
-      content: SizedBox(
-        width: 420,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return FormCard.dialog(
+      title: isNew ? l10n.newSubscription : l10n.editSubscription,
+      closeTooltip: l10n.close,
+      onClose: () => Navigator.pop(context),
+      actions: [
+        FormButtons.cancel(label: l10n.cancel, onPressed: () => Navigator.pop(context)),
+        FormButtons.primary(
+          key: const Key('saveSubscription'),
+          label: isNew ? l10n.subscribe : l10n.save,
+          onPressed: _saving ? null : _save,
+        ),
+      ],
+      children: [
+        LabeledField(
+          label: '${l10n.fieldTopicFilter} *',
+          hint: _topicError == null ? l10n.topicFilterHint : null,
+          child: TextField(
+            key: const Key('fieldTopic'),
+            controller: _topic,
+            autofocus: isNew,
+            style: mono,
+            decoration: InputDecoration(
+              hintText: l10n.topicHint,
+              errorText: _topicError == null ? null : l10n.topicError(_topicError!),
+              errorMaxLines: 2,
+            ),
+            onChanged: (_) {
+              if (_topicError != null) setState(() => _topicError = null);
+            },
+            onSubmitted: (_) => _save(),
+          ),
+        ),
+        LabeledField(
+          label: l10n.fieldAlias,
+          child: TextField(
+            key: const Key('fieldAlias'),
+            controller: _alias,
+            decoration: InputDecoration(hintText: l10n.aliasHint),
+          ),
+        ),
+        LabeledField(
+          label: l10n.fieldQos,
+          child: PillSegments<int>(
+            key: const Key('fieldQos'),
+            values: const [0, 1, 2],
+            labels: ['0 · ${l10n.qosAtMostOnce}', '1 · ${l10n.qosAtLeastOnce}', '2 · ${l10n.qosExactlyOnce}'],
+            selected: _qos,
+            expand: true,
+            height: 34,
+            fontSize: 12.5,
+            onChanged: (v) => setState(() => _qos = v),
+          ),
+        ),
+        LabeledField(
+          label: l10n.fieldColor,
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
             children: [
-              TextField(
-                key: const Key('fieldTopic'),
-                controller: _topic,
-                autofocus: widget.existing == null,
-                style: const TextStyle(fontFamily: 'monospace'),
-                decoration: InputDecoration(
-                  labelText: l10n.fieldTopic,
-                  hintText: l10n.topicHint,
-                  errorText: _topicError == null ? null : l10n.topicError(_topicError!),
-                  errorMaxLines: 2,
+              for (final col in subscriptionPalette)
+                _ColorSwatch(
+                  color: Color(col),
+                  selected: col == shownColor,
+                  ring: c.text,
+                  gap: c.panel,
+                  onTap: () => setState(() => _color = col),
                 ),
-                onChanged: (_) {
-                  if (_topicError != null) setState(() => _topicError = null);
-                },
-                onSubmitted: (_) => _save(),
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.fieldQos, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 8),
-              SegmentedButton<int>(
-                key: const Key('fieldQos'),
-                segments: const [
-                  ButtonSegment(value: 0, label: Text('0')),
-                  ButtonSegment(value: 1, label: Text('1')),
-                  ButtonSegment(value: 2, label: Text('2')),
-                ],
-                selected: {_qos},
-                showSelectedIcon: false,
-                onSelectionChanged: (v) => setState(() => _qos = v.first),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                key: const Key('fieldAlias'),
-                controller: _alias,
-                decoration: InputDecoration(
-                  labelText: '${l10n.fieldAlias} (${l10n.optional})',
-                  hintText: l10n.aliasHint,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.fieldColor, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final c in subscriptionPalette)
-                    _ColorSwatch(
-                      color: Color(c),
-                      selected: c == shownColor,
-                      onTap: () => setState(() => _color = c),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<PayloadFormat>(
-                key: const Key('fieldPayloadFormat'),
-                initialValue: _format,
-                decoration: InputDecoration(labelText: l10n.fieldPayloadFormat),
-                items: [
-                  for (final f in PayloadFormat.values)
-                    DropdownMenuItem(value: f, child: Text(l10n.payloadFormat(f))),
-                ],
-                onChanged: (v) => setState(() => _format = v ?? _format),
-              ),
-              if (_isV5) ...[
-                const SizedBox(height: 16),
-                Text(l10n.subscriptionOptions, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 8),
-                TextField(
-                  key: const Key('fieldSubscriptionId'),
-                  controller: _subscriptionId,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: '${l10n.fieldSubscriptionId} (${l10n.optional})',
-                    errorText: _subscriptionIdError ? l10n.errorRange(1, 268435455) : null,
-                  ),
-                ),
-                SwitchListTile(
-                  key: const Key('fieldNoLocal'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.fieldNoLocal),
-                  value: _noLocal,
-                  onChanged: (v) => setState(() => _noLocal = v),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.fieldRetainAsPublished),
-                  value: _retainAsPublished,
-                  onChanged: (v) => setState(() => _retainAsPublished = v),
-                ),
-                DropdownButtonFormField<int>(
-                  key: const Key('fieldRetainHandling'),
-                  initialValue: _retainHandling,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l10n.fieldRetainHandling),
-                  items: [
-                    DropdownMenuItem(value: 0, child: Text('0 · ${l10n.retainHandling0}', overflow: TextOverflow.ellipsis)),
-                    DropdownMenuItem(value: 1, child: Text('1 · ${l10n.retainHandling1}', overflow: TextOverflow.ellipsis)),
-                    DropdownMenuItem(value: 2, child: Text('2 · ${l10n.retainHandling2}', overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (v) => setState(() => _retainHandling = v ?? 0),
-                ),
-                const SizedBox(height: 12),
-                UserPropertiesEditor(
-                  keyPrefix: 'subProp',
-                  initial: _userProperties,
-                  onChanged: (v) => _userProperties = v,
-                ),
-              ],
             ],
           ),
         ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(
-          key: const Key('saveSubscription'),
-          onPressed: _saving ? null : _save,
-          child: Text(l10n.save),
+        FormRow(
+          breakpoint: 340,
+          children: [
+            LabeledField(
+              label: l10n.payloadDisplay,
+              child: DropdownButtonFormField<PayloadFormat>(
+                // Styled like the popup menus: rounded, raised fill, soft shadow.
+                dropdownColor: menuFill(context),
+                borderRadius: menuRadius,
+                elevation: 8,
+                menuMaxHeight: 360,
+                key: const Key('fieldPayloadFormat'),
+                initialValue: _format,
+                isDense: true,
+                items: [
+                  for (final f in PayloadFormat.values) DropdownMenuItem(value: f, child: Text(l10n.payloadFormat(f))),
+                ],
+                onChanged: (v) => setState(() => _format = v ?? _format),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 30),
+              child: CheckRow(
+                checkboxKey: const Key('fieldActive'),
+                label: l10n.activeSubscribed,
+                value: _enabled,
+                onChanged: (v) => setState(() => _enabled = v),
+              ),
+            ),
+          ],
         ),
+        if (_isV5)
+          FormSection(
+            title: l10n.subscriptionOptions,
+            boxed: true,
+            children: [
+              Wrap(
+                spacing: 20,
+                runSpacing: 4,
+                children: [
+                  CheckRow(
+                    checkboxKey: const Key('fieldNoLocal'),
+                    label: l10n.fieldNoLocal,
+                    value: _noLocal,
+                    onChanged: (v) => setState(() => _noLocal = v),
+                  ),
+                  CheckRow(
+                    label: l10n.fieldRetainAsPublished,
+                    value: _retainAsPublished,
+                    onChanged: (v) => setState(() => _retainAsPublished = v),
+                  ),
+                ],
+              ),
+              FormRow(
+                breakpoint: 380,
+                children: [
+                  LabeledField(
+                    label: l10n.fieldRetainHandling,
+                    child: DropdownButtonFormField<int>(
+                      // Styled like the popup menus: rounded, raised fill, soft shadow.
+                      dropdownColor: menuFill(context),
+                      borderRadius: menuRadius,
+                      elevation: 8,
+                      menuMaxHeight: 360,
+                      key: const Key('fieldRetainHandling'),
+                      initialValue: _retainHandling,
+                      isExpanded: true,
+                      items: [
+                        for (final (i, label) in [
+                          l10n.retainHandling0,
+                          l10n.retainHandling1,
+                          l10n.retainHandling2,
+                        ].indexed)
+                          DropdownMenuItem(
+                            value: i,
+                            child: Text('$i · $label', overflow: TextOverflow.ellipsis),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => _retainHandling = v ?? 0),
+                    ),
+                  ),
+                  LabeledField(
+                    label: l10n.fieldSubscriptionId,
+                    child: TextField(
+                      key: const Key('fieldSubscriptionId'),
+                      controller: _subscriptionId,
+                      keyboardType: TextInputType.number,
+                      style: mono,
+                      decoration: InputDecoration(
+                        hintText: l10n.optional,
+                        errorText: _subscriptionIdError ? l10n.errorRange(1, 268435455) : null,
+                        errorMaxLines: 2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              UserPropertiesEditor(
+                keyPrefix: 'subProp',
+                initial: _userProperties,
+                onChanged: (v) => _userProperties = v,
+              ),
+            ],
+          ),
       ],
     );
   }
 }
 
 class _ColorSwatch extends StatelessWidget {
-  const _ColorSwatch({required this.color, required this.selected, required this.onTap});
+  const _ColorSwatch({
+    required this.color,
+    required this.selected,
+    required this.ring,
+    required this.gap,
+    required this.onTap,
+  });
 
   final Color color;
   final bool selected;
+
+  /// Outer ring of the selected swatch, and the gap between it and the fill.
+  final Color ring;
+  final Color gap;
   final VoidCallback onTap;
 
   @override
@@ -296,16 +351,14 @@ class _ColorSwatch extends StatelessWidget {
       onTap: onTap,
       radius: 20,
       child: Container(
-        width: 28,
-        height: 28,
+        width: 32,
+        height: 32,
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          border: selected
-              ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 2)
-              : null,
+          border: selected ? Border.all(color: gap, width: 3) : null,
+          boxShadow: selected ? [BoxShadow(color: ring, spreadRadius: 2)] : null,
         ),
-        child: selected ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
       ),
     );
   }

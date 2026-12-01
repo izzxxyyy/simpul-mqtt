@@ -140,6 +140,19 @@ class MessageRepository {
     return out;
   }
 
+  /// Message count per topic of [connectionId]; subscription badges sum
+  /// the topics their filter matches.
+  Stream<Map<String, int>> watchTopicCounts(int connectionId) {
+    final count = _db.messages.id.count();
+    final q = _db.selectOnly(_db.messages)
+      ..addColumns([_db.messages.topic, count])
+      ..where(_db.messages.connectionId.equals(connectionId))
+      ..groupBy([_db.messages.topic]);
+    return q.watch().map((rows) => {
+          for (final r in rows) r.read(_db.messages.topic)!: r.read(count) ?? 0,
+        });
+  }
+
   /// How many messages [query] covers in the database (not capped).
   Stream<int> watchCount(int connectionId) {
     final count = _db.messages.id.count();
@@ -238,3 +251,16 @@ final messagesProvider = StreamProvider.family<List<StoredMessage>, MessageQuery
 final messageCountProvider = StreamProvider.family<int, int>(
   (ref, connectionId) => ref.watch(messageRepositoryProvider).watchCount(connectionId),
 );
+
+final topicCountsProvider = StreamProvider.family<Map<String, int>, int>(
+  (ref, connectionId) => ref.watch(messageRepositoryProvider).watchTopicCounts(connectionId),
+);
+
+/// Messages of [counts] whose topic matches [filter] (`null` = all).
+int countMatching(Map<String, int> counts, String? filter) {
+  var total = 0;
+  counts.forEach((topic, n) {
+    if (filter == null || topicMatches(filter, topic)) total += n;
+  });
+  return total;
+}
