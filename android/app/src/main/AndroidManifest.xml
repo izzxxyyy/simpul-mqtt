@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <application
-        android:label="MQTT Client"
+        android:label="Simpul"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

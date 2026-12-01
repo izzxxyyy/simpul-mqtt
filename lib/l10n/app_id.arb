@@ -1,6 +1,6 @@
 {
   "@@locale": "id",
-  "appTitle": "MQTT Client",
+  "appTitle": "Simpul",
   "connections": "Koneksi",
   "subscriptions": "Subscription",
   "messages": "Pesan",
@@ -236,7 +236,7 @@
   "prettyJson": "Rapikan JSON",
   "showRawJson": "Tampilkan seperti diterima",
   "about": "Tentang",
-  "appDescription": "Klien MQTT lintas platform untuk desktop dan Android.",
+  "appDescription": "Klien MQTT untuk perangkat IoT, di desktop dan Android.",
   "versionLabel": "Versi {version}",
   "releaseNotes": "Catatan rilis",
   "sourceCode": "Kode sumber di GitHub",

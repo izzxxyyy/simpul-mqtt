@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'MQTT Client';
+  String get appTitle => 'Simpul';
 
   @override
   String get connections => 'Connections';
@@ -783,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appDescription =>
-      'A cross-platform MQTT client for desktop and Android.';
+      'An MQTT client for IoT devices, on desktop and Android.';
 
   @override
   String versionLabel(String version) {

@@ -1,13 +1,13 @@
 # Release
 
-Installers for v1.0. Every one is unsigned or self-signed for now (see the PRD).
+Installers for Simpul (formerly MQTT Client). Every one is unsigned or self-signed for now (see the PRD).
 
 | Platform | Command | Output | Builds on |
 | --- | --- | --- | --- |
-| Android | `sh scripts/package_android.sh` | `dist/MQTT-Client-<version>.apk` | macOS, Linux, Windows |
-| macOS | `sh scripts/package_macos.sh` | `dist/MQTT-Client-<version>-macos.dmg` | macOS only |
-| Windows | `flutter build windows --release`, then `iscc /DAppVersion=<version> windows\installer\mqtt_client.iss` | `dist\MQTT-Client-<version>-windows-setup.exe` | Windows only (Inno Setup 6) |
-| Linux | `sh scripts/package_linux.sh` | `dist/MQTT-Client-<version>-linux-x64.tar.gz` | Linux only |
+| Android | `sh scripts/package_android.sh` | `dist/Simpul-<version>.apk` | macOS, Linux, Windows |
+| macOS | `sh scripts/package_macos.sh` | `dist/Simpul-<version>-macos.dmg` | macOS only |
+| Windows | `flutter build windows --release`, then `iscc /DAppVersion=<version> windows\installer\mqtt_client.iss` | `dist\Simpul-<version>-windows-setup.exe` | Windows only (Inno Setup 6) |
+| Linux | `sh scripts/package_linux.sh` | `dist/Simpul-<version>-linux-x64.tar.gz` | Linux only |
 
 The version comes from `version:` in `pubspec.yaml`.
 
@@ -35,9 +35,9 @@ keyPassword=<password>
 ## Installing unsigned builds
 
 - **Android:** allow installing from the browser or file manager when asked ("Install unknown apps").
-- **macOS:** open the DMG and drag MQTT Client to Applications. The first time, right-click the app → Open → Open (Gatekeeper blocks unsigned apps on a double-click).
+- **macOS:** open the DMG and drag Simpul to Applications. The first time, right-click the app → Open → Open (Gatekeeper blocks unsigned apps on a double-click).
 - **Windows:** SmartScreen shows "Windows protected your PC": click More info → Run anyway.
-- **Linux:** unpack the tar.gz and run `mqtt-client/mqtt_client_app`. Needs `libgtk-3` and `libsecret-1` (passwords are kept in the system keyring).
+- **Linux:** unpack the tar.gz and run `simpul/mqtt_client_app`. Needs `libgtk-3` and `libsecret-1` (passwords are kept in the system keyring).
 
 ## Android in the background
 

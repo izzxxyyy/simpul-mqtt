@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "MQTT Client",
+  "appTitle": "Simpul",
   "connections": "Connections",
   "subscriptions": "Subscriptions",
   "messages": "Messages",
@@ -361,7 +361,7 @@
   "prettyJson": "Format JSON",
   "showRawJson": "Show as received",
   "about": "About",
-  "appDescription": "A cross-platform MQTT client for desktop and Android.",
+  "appDescription": "An MQTT client for IoT devices, on desktop and Android.",
   "versionLabel": "Version {version}",
   "@versionLabel": {
     "placeholders": {

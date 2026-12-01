@@ -53,7 +53,7 @@ void main() {
 
   appTest('phone layout shows only connections', (tester) async {
     await pumpApp(tester, size: const Size(390, 844));
-    expect(find.text('MQTT Client'), findsOneWidget); // app name stays visible
+    expect(find.text('Simpul'), findsOneWidget); // app name stays visible
     expect(find.text('Connections'), findsOneWidget);
     expect(find.byType(MessagesPanel), findsNothing);
   });

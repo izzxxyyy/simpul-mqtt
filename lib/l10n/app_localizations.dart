@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'MQTT Client'**
+  /// **'Simpul'**
   String get appTitle;
 
   /// No description provided for @connections.
@@ -1517,7 +1517,7 @@ abstract class AppLocalizations {
   /// No description provided for @appDescription.
   ///
   /// In en, this message translates to:
-  /// **'A cross-platform MQTT client for desktop and Android.'**
+  /// **'An MQTT client for IoT devices, on desktop and Android.'**
   String get appDescription;
 
   /// No description provided for @versionLabel.

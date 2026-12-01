@@ -10,7 +10,7 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
-  String get appTitle => 'MQTT Client';
+  String get appTitle => 'Simpul';
 
   @override
   String get connections => 'Koneksi';
@@ -786,7 +786,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get appDescription =>
-      'Klien MQTT lintas platform untuk desktop dan Android.';
+      'Klien MQTT untuk perangkat IoT, di desktop dan Android.';
 
   @override
   String versionLabel(String version) {

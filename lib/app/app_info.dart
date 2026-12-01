@@ -1,6 +1,6 @@
 /// Facts shown in Settings › About.
 abstract final class AppInfo {
-  static const name = 'MQTT Client';
+  static const name = 'Simpul';
 
   /// Keep in step with `version:` in pubspec.yaml (a test checks it).
   static const version = '1.1.0';

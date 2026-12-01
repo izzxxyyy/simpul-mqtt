@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/panel_parts.dart';
 import '../../l10n/app_localizations.dart';
 import '../connections/connection_config.dart';
@@ -39,12 +40,7 @@ class HomePage extends ConsumerWidget {
               final c = AppColors.of(context);
               return Row(
                 children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(9)),
-                    child: Icon(Icons.rss_feed, size: 19, color: c.onAccent),
-                  ),
+                  const AppLogo(size: 32),
                   const SizedBox(width: 12),
                   Flexible(
                     child: Column(
@@ -179,12 +175,7 @@ class _Header extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(8)),
-              child: Icon(Icons.rss_feed, size: 17, color: c.onAccent),
-            ),
+            const AppLogo(size: 28),
             const SizedBox(width: 10),
             Text(l10n.appTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             if (s != null) ...[

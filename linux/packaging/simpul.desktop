@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=MQTT Client
+Name=Simpul
 Comment=Connect to MQTT brokers, subscribe and publish
 Exec=mqtt_client_app
-Icon=mqtt-client
+Icon=simpul
 Categories=Development;Network;
 Terminal=false

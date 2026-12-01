@@ -1,6 +1,8 @@
-# MQTT Client
+# Simpul
 
-A cross-platform MQTT client for **Android, macOS, Windows and Linux**, built with Flutter. Save broker connections, subscribe to topics, watch messages arrive, and publish, with MQTT 3.1.1 and MQTT 5.
+<img src="assets/icon/icon.png" alt="Simpul icon" width="96">
+
+*Simpul* is Indonesian for "node". It's a cross-platform MQTT client for IoT on **Android, macOS, Windows and Linux**, built with Flutter. Save broker connections, subscribe to topics, watch messages arrive, and publish, with MQTT 3.1.1 and MQTT 5.
 
 The interface is available in English and Bahasa Indonesia, with light and dark themes.
 
@@ -48,17 +50,17 @@ Download the latest installers from the **[Releases page](https://github.com/izz
 
 | Platform | File |
 | --- | --- |
-| Android | `MQTT-Client-<version>.apk` |
-| macOS (Apple Silicon and Intel) | `MQTT-Client-<version>-macos.dmg` |
-| Windows (x64) | `MQTT-Client-<version>-windows-setup.exe` |
-| Linux (x64) | `MQTT-Client-<version>-linux-x64.tar.gz` |
+| Android | `Simpul-<version>.apk` |
+| macOS (Apple Silicon and Intel) | `Simpul-<version>-macos.dmg` |
+| Windows (x64) | `Simpul-<version>-windows-setup.exe` |
+| Linux (x64) | `Simpul-<version>-linux-x64.tar.gz` |
 
 The builds aren't code-signed yet, so each OS warns the first time:
 
 - **Android:** allow "Install unknown apps" for your browser or file manager.
 - **macOS:** drag the app to Applications, then right-click it → **Open** → **Open**.
 - **Windows:** in the SmartScreen dialog, choose **More info** → **Run anyway**.
-- **Linux:** unpack the archive and run `mqtt-client/mqtt_client_app`. It needs `libgtk-3` and `libsecret-1`.
+- **Linux:** unpack the archive and run `simpul/mqtt_client_app`. It needs `libgtk-3` and `libsecret-1`.
 
 On phones that stop background apps aggressively (Xiaomi, Oppo, Vivo, Huawei, some Samsung), set the app's battery usage to **Unrestricted** to keep receiving messages in the background.
 
